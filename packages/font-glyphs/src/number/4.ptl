@@ -12,8 +12,10 @@ glyph-block Digits-Four : begin
 	glyph-block-import Letter-Shared-Shapes : EngHook
 	glyph-block-import Digits-Shared : OnumMarks ShiftDown CodeLnum CodeOnum
 
-	define [FourStdShape] : with-params [top open crossing [fine [AdviceStroke 3]] [sw Stroke] [bbd 0] [slab SLAB]] : glyph-proc
-		define yBarBot : Math.max ([mix 0 (top - sw) 0.25] - 0.125 * sw) [mix [if (!bbd && slab) Stroke 0] (top - sw) 0.1]
+	define [FourStdShape open] : function [] : with-params [top bottom crossing yBar [sw Stroke] [fine sw] [bbd 0] [slab SLAB]] : glyph-proc
+		define yBarBot : fallback yBar : Math.max
+			[mix bottom (top - sw) 0.25] - 0.125 * sw
+			mix (bottom + [if (!bbd && slab) Stroke 0]) (top - sw) 0.1
 		define yBarTop : yBarBot + sw
 		define swVBar : [AdviceStroke : if open 2.5 2.0] * (sw / Stroke)
 
@@ -24,15 +26,15 @@ glyph-block Digits-Four : begin
 
 		include : union
 			if open
-				VBar.r xVertBar 0 yVertBarTop swVBar
+				VBar.r xVertBar bottom yVertBarTop swVBar
 				lift-@ : dispiro
 					widths.lhs swVBar
-					flat xVertBar (@b = 0)           [heading Upward]
+					flat xVertBar (@b = bottom)      [heading Upward]
 					curl xVertBar [mix @b @t 0.8]    [heading Upward]
 					g2   xVertBar (@t = yVertBarTop) [widths.lhs.heading fine Upward]
 			difference
 				HBar.t (SB + OX) xHBarTerminal yBarTop sw
-				Rect CAP 0 xVertBar (xVertBar + bbd)
+				Rect top bottom xVertBar (xVertBar + bbd)
 			intersection
 				Rect top yBarTop 0 [if open Width xVertBar]
 				dispiro
@@ -41,20 +43,22 @@ glyph-block Digits-Four : begin
 					curl [mix (SB + OX) xSlopeTop 2] [mix yBarTop top 2]
 
 		if bbd : begin
-			include : VBar.r (xVertBar + bbd) 0 yVertBarTop swVBar
-			include : HBar.t xVertBar (xVertBar + bbd) CAP sw
-			include : HBar.b xVertBar (xVertBar + bbd) 0   sw
+			include : VBar.r (xVertBar + bbd) bottom yVertBarTop swVBar
+			include : HBar.t xVertBar (xVertBar + bbd) top    sw
+			include : HBar.b xVertBar (xVertBar + bbd) bottom sw
 		if (!bbd && slab) : begin
-			include : HSerif.rb (xVertBar - [HSwToV : 0.5 * swVBar]) 0 Jut
-			include : HSerif.lb (xVertBar - [HSwToV : 0.5 * swVBar]) 0 MidJutSide
+			include : HSerif.rb (xVertBar - [HSwToV : 0.5 * swVBar]) bottom Jut
+			include : HSerif.lb (xVertBar - [HSwToV : 0.5 * swVBar]) bottom MidJutSide
 
-		return : object yBarBot yBarTop swVBar xVertBar
+		return : object swVBar xVertBar
 
-	define [FourClosedShape   top crossing slab] : FourStdShape top false crossing (slab -- slab)
-	define [FourSemiOpenShape top crossing slab] : FourStdShape top true  crossing (slab -- slab) (fine -- [AdviceStroke 2.75])
+	define [FourClosedShape   top bottom crossing slab _yBar] : [FourStdShape false] top bottom crossing _yBar (slab -- slab) (fine -- [AdviceStroke 3.00])
+	define [FourSemiOpenShape top bottom crossing slab _yBar] : [FourStdShape true]  top bottom crossing _yBar (slab -- slab) (fine -- [AdviceStroke 2.75])
 
-	define [FourOpenShape top crossing slab] : glyph-proc
-		local yBarBot : Math.max ([mix 0 (top - Stroke) 0.4] - 0.2 * Stroke) [mix [if slab Stroke 0] (top - Stroke) 0.1]
+	define [FourOpenShape top bottom crossing slab _yBar] : glyph-proc
+		local yBarBot : fallback _yBar : Math.max
+			[mix bottom (top - Stroke) 0.4] - 0.2 * Stroke
+			mix (bottom + [if slab Stroke 0]) (top - Stroke) 0.1
 		local yBarTop : yBarBot + Stroke
 		local swVBar : AdviceStroke 2
 
@@ -63,13 +67,13 @@ glyph-block Digits-Four : begin
 		define xHBarTerminal : if crossing RightSB xVertBar
 
 		include : HBar.t SB xHBarTerminal yBarTop
-		include : VBar.r xVertBar 0 yVertBarTop swVBar
+		include : VBar.r xVertBar bottom yVertBarTop swVBar
 		include : VBar.l SB yBarTop top
 		if slab : begin
-			include : HSerif.rb (xVertBar - [HSwToV : 0.5 * swVBar]) 0 Jut
-			include : HSerif.lb (xVertBar - [HSwToV : 0.5 * swVBar]) 0 MidJutSide
+			include : HSerif.rb (xVertBar - [HSwToV : 0.5 * swVBar]) bottom Jut
+			include : HSerif.lb (xVertBar - [HSwToV : 0.5 * swVBar]) bottom MidJutSide
 
-		return : object yBarBot yBarTop swVBar xVertBar
+		return : object swVBar xVertBar
 
 	define FourConfig : SuffixCfg.weave
 		object # body
@@ -86,25 +90,26 @@ glyph-block Digits-Four : begin
 	foreach { suffix { body crossing slab } } [pairs-of FourConfig] : do
 		create-glyph "four.lnum.\(suffix)" : glyph-proc
 			include : MarkSet.capital
-			include : body CAP crossing slab
+			include : body CAP 0 crossing slab
 
 		create-glyph "four.onum.\(suffix)" : glyph-proc
 			include : OnumMarks.p
-			include : body CAP crossing slab
+			include : body CAP 0 crossing slab
 			include : ShiftDown
 
-		if (!slab) : begin
+		if (!slab && body === FourClosedShape) : begin
 			create-glyph "Cuatrillo.\(suffix)" : glyph-proc
-				include : MarkSet.capDesc
-				define [object swVBar xVertBar yBarBot] : include : body CAP crossing slab
-				include : EngHook xVertBar 0 Descender (sw -- swVBar)
-				set-base-anchor 'bottomRight' xVertBar yBarBot
+				include : MarkSet.capital
+				local y0 : mix CAP 0 (XH / (XH - Descender))
+				define [object swVBar xVertBar] : include : body CAP y0 crossing slab y0
+				include : EngHook xVertBar y0 0 (sw -- swVBar)
+				set-base-anchor 'bottomRight' xVertBar y0
 
 			create-glyph "cuatrillo.\(suffix)" : glyph-proc
 				include : MarkSet.p
-				define [object swVBar xVertBar yBarBot] : include : body XH crossing slab
+				define [object swVBar xVertBar] : include : body XH 0 crossing slab 0
 				include : EngHook xVertBar 0 Descender (sw -- swVBar)
-				set-base-anchor 'bottomRight' xVertBar yBarBot
+				set-base-anchor 'bottomRight' xVertBar 0
 
 	select-variant 'four.lnum' [CodeLnum '4'] (follow -- 'four')
 	select-variant 'four.onum' [CodeOnum '4'] (follow -- 'four')
@@ -112,13 +117,13 @@ glyph-block Digits-Four : begin
 	link-reduced-variant 'four/sansSerif.lnum' 'four.lnum' MathSansSerif (follow -- 'four/sansSerif')
 	link-reduced-variant 'four/sansSerif.onum' 'four.onum' MathSansSerif (follow -- 'four/sansSerif')
 
-	select-variant 'Cuatrillo' 0xA72C (follow -- 'four/sansSerif')
-	select-variant 'cuatrillo' 0xA72D (follow -- 'four/sansSerif')
+	select-variant 'Cuatrillo' 0xA72C (follow -- 'cuatrillo')
+	select-variant 'cuatrillo' 0xA72D
 
 	CreateAccentedComposition 'CuatrilloComma' 0xA72E 'Cuatrillo' 'commaBR'
 	CreateAccentedComposition 'cuatrilloComma' 0xA72F 'cuatrillo' 'commaBR'
 
-	glyph-block-import Letter-Blackboard : BBS BBD BBBarCenter
+	glyph-block-import Letter-Blackboard : BBS BBD
 	create-glyph 'mathbb/four' 0x1D7DC : glyph-proc
 		include : MarkSet.capital
-		include : FourStdShape CAP false true (sw -- BBS) (bbd -- BBD) (fine -- BBS)
+		include : [FourStdShape false] CAP 0 true (sw -- BBS) (bbd -- BBD)
