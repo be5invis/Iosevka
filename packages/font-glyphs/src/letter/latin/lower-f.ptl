@@ -52,7 +52,10 @@ glyph-block Letter-Latin-Lower-F : begin
 		[if offset corner curl] (barleft + offset) 0 [heading Downward]
 		if offset { [corner (df.rightSB + RBalance2 - (OX - O) - offset) 0] } {}
 
-	define [SmallFDownExtension barLeft] : VBar.l barLeft [mix 0 Descender 0.9] TINY
+	define [SmallFDownExtension barLeft] : glyph-proc
+		include : VBar.l barLeft [mix 0 Descender 0.9] TINY
+		local tinyGap : Math.max (Width / 32) : AdviceStroke 24
+		set-base-anchor 'palatalHookMask' (barLeft + [HSwToV Stroke] + tinyGap) 0
 
 	define [SmallFDownHook df barRight counterHookLeft] : begin
 		local hd : FlatHookDepth df
@@ -78,7 +81,7 @@ glyph-block Letter-Latin-Lower-F : begin
 	glyph-block-export StdSmallFBarLeftPos0
 	define [StdSmallFBarLeftPos0] : [mix SB RightSB 0.35] - [HSwToV QuarterStroke]
 
-	define [StandardFShape df m bh counterHook] : glyph-proc
+	define [StandardFShape df m bp counterHook] : glyph-proc
 		local barAtCenter : (counterHook === CH-HOOK) || (counterHook === CH-DIAGONAL-HOOK)
 		local crossLeft  : mix 0        df.leftSB  m
 		local crossRight : mix df.width df.rightSB m
@@ -86,12 +89,14 @@ glyph-block Letter-Latin-Lower-F : begin
 		local barLeft : StdSmallFBarLeftPos barAtCenter
 		local barRight : barLeft + [HSwToV Stroke]
 
-		include : LeaningAnchor.Above.Hook barLeft (df.rightSB + barLeft - barLeft0)
-		set-base-anchor 'overlay' (barLeft + [HSwToV HalfStroke]) (bh / 2)
-
-		include : StdFShapeT dispiro df 0 barLeft0 Stroke
-		include : Translate (barLeft - barLeft0) 0
-		include : HCrossBar.top SB [mix df.leftSB df.rightSB m] bh
+		local shift : barLeft - barLeft0
+		include : LeaningAnchor.Above.Hook barLeft
+			df.rightSB + shift
+		set-base-anchor 'overlay' (barLeft + [HSwToV HalfStroke])
+			mix [if (counterHook === CH-SERIF) Stroke 0] (bp - Stroke) 0.5
+		include : with-transform [Translate shift 0]
+			StdFShapeT dispiro df 0 barLeft0 Stroke
+		include : HCrossBar.top SB [mix df.leftSB df.rightSB m] bp
 
 		include : match counterHook
 			[Just CH-NONE]          : SetPalatalHookPos barLeft
@@ -113,7 +118,7 @@ glyph-block Letter-Latin-Lower-F : begin
 			[if offset corner curl] (barleft + offset) 0 [heading Downward]
 			if offset { [corner (hookRight - offset) 0] } {}
 
-	define [NarrowStdFShape df m bh counterHook] : glyph-proc
+	define [NarrowStdFShape df m bp counterHook] : glyph-proc
 		local barAtCenter : (counterHook === CH-HOOK) || (counterHook === CH-DIAGONAL-HOOK)
 		local crossLeft  : mix 0        df.leftSB  m
 		local crossRight : mix df.width df.rightSB m
@@ -121,17 +126,19 @@ glyph-block Letter-Latin-Lower-F : begin
 		local barLeft : [mix df.leftSB df.rightSB : if barAtCenter 0.45 0.35] - [HSwToV : Stroke * [if barAtCenter 0.45 0.25]]
 		local barRight : barLeft + [HSwToV Stroke]
 
-		include : LeaningAnchor.Above.Hook barLeft ([mix barLeft (df.rightSB + barLeft - barLeft0) 0.75])
-		set-base-anchor 'overlay' (barLeft + [HSwToV HalfStroke]) (bh / 2)
-
-		include : NarrowStdFShapeT dispiro df 0 barLeft0 Stroke
-		include : Translate (barLeft - barLeft0) 0
+		local shift : barLeft - barLeft0
+		include : LeaningAnchor.Above.Hook barLeft
+			mix barLeft (df.rightSB + shift) 0.75
+		set-base-anchor 'overlay' (barLeft + [HSwToV HalfStroke])
+			mix [if (counterHook === CH-SERIF) Stroke 0] (bp - Stroke) 0.5
+		include : with-transform [Translate shift 0]
+			NarrowStdFShapeT dispiro df 0 barLeft0 Stroke
 
 		local pAdaptive : if (para.advanceScaleF < 1) ((1 - df.adws) / (1 - para.advanceScaleF)) 0
 		local stdCrossRight : mix df.leftSB df.rightSB m
 		local narrowCrossRight : mix barLeft stdCrossRight [mix 0.85 1.4 pAdaptive]
 		local narrowCrossLeft : mix df.leftSB barLeft [mix 0.5 0.375 pAdaptive]
-		include : HCrossBar.top narrowCrossLeft narrowCrossRight bh
+		include : HCrossBar.top narrowCrossLeft narrowCrossRight bp
 
 		include : match counterHook
 			[Just CH-NONE]          : SetPalatalHookPos barLeft
@@ -140,7 +147,7 @@ glyph-block Letter-Latin-Lower-F : begin
 			[Just CH-HOOK]          : SmallFDownHook df barRight [Math.max df.leftSB : barRight - 0.75 * (crossRight - barLeft)]
 			[Just CH-DIAGONAL-HOOK] : SmallFDiagonalTail df barLeft
 
-	define [NarrowFShape clcStyle] : function [df m bh counterHook] : glyph-proc
+	define [NarrowFShape clcStyle] : function [df m bp counterHook] : glyph-proc
 		local topHookExt : match clcStyle
 			[Just 1] Width
 			[Just 2] Jut
@@ -159,14 +166,15 @@ glyph-block Letter-Latin-Lower-F : begin
 		local barAtCenter : (counterHook === CH-HOOK) || (counterHook === CH-DIAGONAL-HOOK)
 		local crossLeft  : mix 0        df.leftSB  m
 		local crossRight : mix df.width df.rightSB m
-		local barLeft : if barAtCenter
-			df.middle - [HSwToV HalfStroke]
+		local barLeft : if barAtCenter (df.middle - [HSwToV HalfStroke])
 			[mix crossLeft crossRight 0.42] - [HSwToV : 0.375 * Stroke]
 		local barRight : barLeft + [HSwToV Stroke]
 		local hd : FlatHookDepth df
 
-		set-base-anchor 'overlay' (barLeft + [HSwToV HalfStroke]) (bh / 2)
-		include : LeaningAnchor.Above.Hook barLeft (crossRight + topHookExt)
+		include : LeaningAnchor.Above.Hook barLeft
+			crossRight + topHookExt
+		set-base-anchor 'overlay' (barLeft + [HSwToV HalfStroke])
+			mix [if (counterHook === CH-SERIF) Stroke 0] (bp - Stroke) 0.5
 
 		include : dispiro
 			widths.lhs
@@ -175,7 +183,7 @@ glyph-block Letter-Latin-Lower-F : begin
 			archv.superness DesignParameters.tightHookSuperness
 			flat barLeft [Math.max XH (Ascender - hd.y)]
 			curl barLeft 0 [heading Downward]
-		include : HCrossBar.top crossLeft (crossRight + crossBarExt) bh
+		include : HCrossBar.top crossLeft (crossRight + crossBarExt) bp
 
 		include : match counterHook
 			[Just CH-NONE]          : SetPalatalHookPos barLeft
@@ -215,22 +223,37 @@ glyph-block Letter-Latin-Lower-F : begin
 			include [refer-glyph "f.\(suffix)"] AS_BASE ALSO_METRICS
 			local attach : currentGlyph.gizmo.unapply          currentGlyph.baseAnchors.overlay
 			local pos    : currentGlyph.gizmo.unapplyIfPresent currentGlyph.baseAnchors.palatalHookPos
+			local mask   : currentGlyph.gizmo.unapplyIfPresent currentGlyph.baseAnchors.palatalHookMask
 			include : PalatalHook.r
 				xLink   -- attach.x
 				x       -- [if pos pos.x : attach.x + (RightSB - SB) / 2]
 				y       -- [if pos pos.y 0]
 				refSw   -- [AdviceStroke : if pos 2 3]
-				maskOut -- [if pos [no-shape] [intersection [MaskBelow 0] [MaskLeft : attach.x + [HSwToV HalfStroke]]]]
+				maskOut -- [if pos [no-shape] [intersection [MaskBelow : if mask mask.y 0] [MaskLeft : if mask mask.x : attach.x + [HSwToV HalfStroke]]]]
 
 	select-variant 'f' 'f'
 	link-reduced-variant 'f/sansSerif' 'f' MathSansSerif
-	select-variant 'fHookBottom' 0x192  (shapeFrom -- 'f')
-	select-variant 'fLenis'      0xAB35 (shapeFrom -- 'f')
-
+	select-variant 'fHookBottom'  0x192 (shapeFrom -- 'f')
 	select-variant 'fPalatalHook' 0x1D82 (follow -- 'f')
-	select-variant 'fLenisPalatalHook'   (follow -- 'fLenis') (shapeFrom -- 'fPalatalHook')
 
-	select-variant 'f/phoneticLeft' (shapeFrom -- 'f')
+	select-variant 'fLenis.slab.upright' (shapeFrom -- 'f') (follow -- 'f/tailless.slab.upright')
+	select-variant 'fLenis.slab.italic'  (shapeFrom -- 'f') (follow -- 'f/tailless.slab.italic')
+	orthographic-italic 'fLenis.slab' null
+	select-variant 'fLenis.sans' (shapeFrom -- 'f') (follow -- 'f/tailless.sans')
+	orthographic-slab SLAB 'fLenis' 0xAB35
+
+	select-variant 'fLenisPalatalHook.slab.upright' (shapeFrom -- 'fPalatalHook') (follow -- 'f/tailless.slab.upright')
+	select-variant 'fLenisPalatalHook.slab.italic'  (shapeFrom -- 'fPalatalHook') (follow -- 'f/tailless.slab.italic')
+	orthographic-italic 'fLenisPalatalHook.slab' null
+	select-variant 'fLenisPalatalHook.sans' (shapeFrom -- 'fPalatalHook') (follow -- 'f/tailless.sans')
+	orthographic-slab SLAB 'fLenisPalatalHook' null
+
+	select-variant 'f/phoneticLeft.slab.upright' (shapeFrom -- 'f')
+	select-variant 'f/phoneticLeft.slab.italic'  (shapeFrom -- 'f')
+	orthographic-italic 'f/phoneticLeft.slab' null
+	select-variant 'f/phoneticLeft.sans' (shapeFrom -- 'f')
+	orthographic-slab SLAB 'f/phoneticLeft' null
+
 	select-variant 'f/compLigLeft1' (shapeFrom -- 'f')
 	select-variant 'f/compLigLeft2' (shapeFrom -- 'f')
 	select-variant 'f/compLigLeft3' (shapeFrom -- 'f')
