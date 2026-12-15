@@ -1,0 +1,54 @@
+###### Geomantic symbols
+$$include '../meta/macros.ptl'
+
+import [mix linreg clamp fallback] from "@iosevka/util"
+import [maskBit] from "@iosevka/util/mask-bit"
+
+glyph-module
+
+glyph-block Symbol-Geomantic : begin
+	glyph-block-import CommonShapes
+	glyph-block-import Common-Derivatives
+
+	local left : Middle - (0.25 * Width)
+	local right : Middle + (0.25 * Width)
+	local offsetY : 0.3 * (SymbolMid - PictBot)
+	local stress : 0.5 * [AdviceStroke 3.375]
+	local radius : PeriodRadius * [Math.min 1 (stress / HalfStroke)] - 2 * O
+
+	define [GeomanticYCoord y] (SymbolMid + y * offsetY)
+
+	define [DiamondAt x y r] : spiro-outline
+		corner  x     (y - r)
+		corner (x - r) y
+		corner  x     (y + r)
+		corner (x + r) y
+		close
+
+	foreach [unicode : range 0x1CEE0 0x1CEF0] : begin
+		local hex : [unicode.toString 16].toUpperCase
+
+		create-glyph ('geomantic' + hex) unicode : glyph-proc
+			foreach [bit : range 0 4] : include : if [maskBit unicode bit]
+				match bit
+					0 : begin
+						DiamondAt Middle [GeomanticYCoord (-3)] radius
+					1 : begin
+						DiamondAt Middle [GeomanticYCoord (-1)] radius
+					2 : begin
+						DiamondAt Middle [GeomanticYCoord   1 ] radius
+					3 : begin
+						DiamondAt Middle [GeomanticYCoord   3 ] radius
+				match bit
+					0 : composite-proc
+						DiamondAt left   [GeomanticYCoord (-3)] radius
+						DiamondAt right  [GeomanticYCoord (-3)] radius
+					1 : composite-proc
+						DiamondAt left   [GeomanticYCoord (-1)] radius
+						DiamondAt right  [GeomanticYCoord (-1)] radius
+					2 : composite-proc
+						DiamondAt left   [GeomanticYCoord   1 ] radius
+						DiamondAt right  [GeomanticYCoord   1 ] radius
+					3 : composite-proc
+						DiamondAt left   [GeomanticYCoord   3 ] radius
+						DiamondAt right  [GeomanticYCoord   3 ] radius
