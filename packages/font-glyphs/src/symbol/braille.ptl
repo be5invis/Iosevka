@@ -2,7 +2,7 @@
 $$include '../meta/macros.ptl'
 
 import [mix linreg clamp fallback] from "@iosevka/util"
-import [maskBit maskBits popCountByte] from "@iosevka/util/mask-bit"
+import [maskBit maskBits] from "@iosevka/util/mask-bit"
 
 glyph-module
 
@@ -10,15 +10,15 @@ glyph-block Symbol-Braille : begin
 	glyph-block-import CommonShapes
 	glyph-block-import Common-Derivatives
 
-	local left : Middle - (0.25 * Width)
-	local right : Middle + (0.25 * Width)
-	local offsetY : 0.3 * (SymbolMid - PictTop)
-	local stress : 0.5 * [AdviceStroke 3.375]
-	local dotRadius : PeriodRadius * [Math.min 1 (stress / HalfStroke)]
+	define stress : 0.5 * [AdviceStroke 3.375]
+	define radius : PeriodRadius * [Math.min 1 (stress / HalfStroke)]
+	define offset {.x (0.25 * Width) .y (0.3 * (SymbolMid - PictTop))}
+
+	define Left  : Middle - offset.x
+	define Right : Middle + offset.x
 
 	define MASK-LEFT-HALF  0x47
 	define MASK-RIGHT-HALF 0xB8
-
 
 	define [brailleGlyphName byte suffix] : begin
 		local dots {}
@@ -26,7 +26,7 @@ glyph-block Symbol-Braille : begin
 		return : if suffix "braille\[dots.join ''].\(suffix)" "braille\[dots.join '']"
 
 	foreach { suffix { DrawAt kDotRadius overshoot } } [Object.entries DotVariants] : do
-		define [BrailleYCoord y] (SymbolMid + y * offsetY)
+		define [BrailleYCoord y] : SymbolMid + y * offset.y
 
 		### Computed Braille Patterns
 		###
@@ -36,17 +36,17 @@ glyph-block Symbol-Braille : begin
 		###   2  5
 		###   6  7
 		define [OneHalf byte] : glyph-proc
-			local r : kDotRadius * dotRadius - overshoot
+			local r : kDotRadius * radius - overshoot
 			foreach [bit : range 0 8] : if [maskBit byte bit] : begin
 				include : match bit
-					0 : DrawAt left  [BrailleYCoord (-3)] r
-					1 : DrawAt left  [BrailleYCoord (-1)] r
-					2 : DrawAt left  [BrailleYCoord   1 ] r
-					3 : DrawAt right [BrailleYCoord (-3)] r
-					4 : DrawAt right [BrailleYCoord (-1)] r
-					5 : DrawAt right [BrailleYCoord   1 ] r
-					6 : DrawAt left  [BrailleYCoord   3 ] r
-					7 : DrawAt right [BrailleYCoord   3 ] r
+					0 : DrawAt Left  [BrailleYCoord (-3)] r
+					1 : DrawAt Left  [BrailleYCoord (-1)] r
+					2 : DrawAt Left  [BrailleYCoord (+1)] r
+					3 : DrawAt Right [BrailleYCoord (-3)] r
+					4 : DrawAt Right [BrailleYCoord (-1)] r
+					5 : DrawAt Right [BrailleYCoord (+1)] r
+					6 : DrawAt Left  [BrailleYCoord (+3)] r
+					7 : DrawAt Right [BrailleYCoord (+3)] r
 
 		define [TwoHalves byte] : glyph-proc
 			local leftHalf  : maskBits byte MASK-LEFT-HALF
