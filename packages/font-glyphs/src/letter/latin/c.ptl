@@ -23,53 +23,71 @@ glyph-block Letter-Latin-C : begin
 	define SLAB-INWARD     2
 	define FLAT-CONNECTION 3
 
-	define [CShapeT sink offset df st sb top bot ada adb hook sw ob ox oy] : sink
-		widths.lhs sw
+	define [CShapeT sink offset] : function [df st sb top bot ada adb hook sw fine ob ox oy] : sink
 		match st
-			[Just SLAB-CLASSICAL] : SerifedArcStart.RtlLhs (df.rightSB - offset) top sw [fallback hook Hook] ob (o -- oy)
-			[Just SLAB-INWARD] : InwardSlabArcStart.RtlLhs (df.rightSB - offset) top sw [fallback hook Hook] ob (o -- oy)
+			[Just SLAB-CLASSICAL] : SerifedArcStart.RtlLhs (df.rightSB - offset) top sw [fallback hook Hook] ob (o -- oy) (swAfter -- fine)
+			[Just SLAB-INWARD] : InwardSlabArcStart.RtlLhs (df.rightSB - offset) top sw [fallback hook Hook] ob (o -- oy) (swAfter -- fine)
 			[Just FLAT-CONNECTION] : list
-				flat (df.width - offset) (top - offset)
+				flat (df.width - offset) (top - offset) [widths.lhs sw]
 				curl [Arch.adjust-x.top df.middle (sw -- sw)] (top - offset)
 				archv
-			__ : list
-				g4   (df.rightSB - offset) (top - [fallback hook Hook])
-				HookStart (top - offset) (sw -- sw) (o -- oy)
-		flatside.ld (df.leftSB + offset) bot top ada adb ox
+			__ : if fine
+				list
+					g4.up.start (df.rightSB - offset) (top - [fallback hook Hook]) [widths.lhs.heading sw Upward]
+					Arch.lhs (top - offset) (sw -- sw) (o -- oy) (swAfter -- fine)
+				list
+					g4   (df.rightSB - offset) (top - [fallback hook Hook]) [widths.lhs sw]
+					HookStart (top - offset) (sw -- sw) (o -- oy)
+		flatside.ld (df.leftSB + [HSwToV : sw - [fallback fine sw]] + offset) bot top ada adb ox [widths.lhs [fallback fine sw]]
 		match sb
-			[Just SLAB-CLASSICAL] : SerifedArcEnd.LtrLhs (df.rightSB - offset) bot sw [fallback hook Hook] ob (o -- oy)
-			[Just SLAB-INWARD] : InwardSlabArcEnd.LtrLhs (df.rightSB - offset) bot sw [fallback hook Hook] ob (o -- oy)
+			[Just SLAB-CLASSICAL] : SerifedArcEnd.LtrLhs (df.rightSB - offset) bot sw [fallback hook Hook] ob (o -- oy) (swBefore -- fine)
+			[Just SLAB-INWARD] : InwardSlabArcEnd.LtrLhs (df.rightSB - offset) bot sw [fallback hook Hook] ob (o -- oy) (swBefore -- fine)
 			[Just FLAT-CONNECTION] : list
 				arcvh
-				flat [Arch.adjust-x.bot df.middle (sw -- sw)] (bot + offset)
+				flat [Arch.adjust-x.bot df.middle (sw -- sw)] (bot + offset) [widths.lhs sw]
 				curl (df.width - offset) (bot + offset)
-			__ : list
-				HookEnd (bot + offset) (sw -- sw) (o -- oy)
-				g4   (df.rightSB - offset) (bot + [fallback hook Hook])
+			__ : if fine
+				list
+					Arch.lhs (bot + offset) (sw -- sw) (o -- oy) (swBefore -- fine)
+					if (para.isItalic && (para.slopeAngle > 0))
+						g4        (df.rightSB - offset) (bot + [fallback hook Hook]) [widths.lhs sw]
+						g4.up.end (df.rightSB - offset) (bot + [fallback hook Hook]) [widths.lhs.heading sw Upward]
+				list
+					HookEnd (bot + offset) (sw -- sw) (o -- oy)
+					g4   (df.rightSB - offset) (bot + [fallback hook Hook])
 
-	define [RevCShapeT sink offset df st sb top bot ada adb hook sw ob ox oy] : sink
-		widths.rhs sw
+	define [RevCShapeT sink offset] : function [df st sb top bot ada adb hook sw fine ob ox oy] : sink
 		match st
-			[Just SLAB-CLASSICAL] : SerifedArcStart.LtrRhs (df.leftSB + offset) top sw [fallback hook Hook] ob (o -- oy)
-			[Just SLAB-INWARD] : InwardSlabArcStart.LtrRhs (df.leftSB + offset) top sw [fallback hook Hook] ob (o -- oy)
+			[Just SLAB-CLASSICAL] : SerifedArcStart.LtrRhs (df.leftSB + offset) top sw [fallback hook Hook] ob (o -- oy) (swAfter -- fine)
+			[Just SLAB-INWARD] : InwardSlabArcStart.LtrRhs (df.leftSB + offset) top sw [fallback hook Hook] ob (o -- oy) (swAfter -- fine)
 			[Just FLAT-CONNECTION] : list
-				flat (0 + offset) (top - offset)
+				flat (0 + offset) (top - offset) [widths.rhs sw]
 				curl [Arch.adjust-x.top df.middle (sw -- sw)] (top - offset)
 				archv
-			__ : list
-				g4   (df.leftSB + offset) (top - [fallback hook Hook])
-				HookStart (top - offset) (sw -- sw) (o -- oy)
-		flatside.rd (df.rightSB - offset) bot top ada adb ox
+			__ : if fine
+				list
+					g4.up.start (df.leftSB + offset) (top - [fallback hook Hook]) [widths.rhs.heading sw Upward]
+					Arch.rhs (top - offset) (sw -- sw) (o -- oy) (swAfter -- fine)
+				list
+					g4   (df.leftSB + offset) (top - [fallback hook Hook]) [widths.rhs sw]
+					HookStart (top - offset) (sw -- sw) (o -- oy)
+		flatside.rd (df.rightSB - [HSwToV : sw - [fallback fine sw]] - offset) bot top ada adb ox [widths.rhs [fallback fine sw]]
 		match sb
-			[Just SLAB-CLASSICAL] : SerifedArcEnd.RtlRhs (df.leftSB + offset) bot sw [fallback hook Hook] ob (o -- oy)
-			[Just SLAB-INWARD] : InwardSlabArcEnd.RtlRhs (df.leftSB + offset) bot sw [fallback hook Hook] ob (o -- oy)
+			[Just SLAB-CLASSICAL] : SerifedArcEnd.RtlRhs (df.leftSB + offset) bot sw [fallback hook Hook] ob (o -- oy) (swBefore -- fine)
+			[Just SLAB-INWARD] : InwardSlabArcEnd.RtlRhs (df.leftSB + offset) bot sw [fallback hook Hook] ob (o -- oy) (swBefore -- fine)
 			[Just FLAT-CONNECTION] : list
 				arcvh
-				flat [Arch.adjust-x.bot df.middle (sw -- sw)] (bot + offset)
+				flat [Arch.adjust-x.bot df.middle (sw -- sw)] (bot + offset) [widths.rhs sw]
 				curl (0 + offset) (bot + offset)
-			__ : list
-				HookEnd (bot + offset) (sw -- sw) (o -- oy)
-				g4   (df.leftSB + offset) (bot + [fallback hook Hook])
+			__ : if fine
+				list
+					Arch.rhs (bot + offset) (sw -- sw) (o -- oy) (swBefore -- fine)
+					if (para.isItalic && (para.slopeAngle < 0))
+						g4        (df.leftSB + offset) (bot + [fallback hook Hook]) [widths.rhs sw]
+						g4.up.end (df.leftSB + offset) (bot + [fallback hook Hook]) [widths.rhs.heading sw Upward]
+				list
+					HookEnd (bot + offset) (sw -- sw) (o -- oy)
+					g4   (df.leftSB + offset) (bot + [fallback hook Hook])
 
 	define [AutoStartSerifR df sty y hook sw] : match sty
 		[Just SLAB-CLASSICAL] : ArcStartSerif.R       df.rightSB y [fallback sw Stroke] [fallback hook Hook]
@@ -100,25 +118,27 @@ glyph-block Letter-Latin-C : begin
 			match styTop
 				[Just SLAB-CLASSICAL] : SerifedArcStart.RtlLhs df.rightSB top sw Hook
 				[Just SLAB-INWARD] : InwardSlabArcStart.RtlLhs df.rightSB top sw Hook
-				__ : list [g4 df.rightSB (top - Hook) [widths.lhs sw]] [HookStart top (sw -- sw)]
+				__ : list
+					g4 df.rightSB (top - Hook) [widths.lhs sw]
+					HookStart top (sw -- sw)
 			flatside.ld df.leftSB bot top SmallArchDepthA SmallArchDepthB
 			CurlyTail.n fine bot df.rightSB 0 bot (yLoopTop -- loopTop)
 
 	glyph-block-export CLetterForm
-	define [CLetterForm] : with-params [df styTop styBot top bot [ada ArchDepthA] [adb ArchDepthB] [hook Hook] [sw Stroke] [origBar nothing] [ox nothing] [oy nothing]] : namespace
-		export : define [base] : CShapeT dispiro 0 df styTop styBot top bot ada adb hook sw origBar ox oy
+	define [CLetterForm] : with-params [df styTop styBot top bot [ada ArchDepthA] [adb ArchDepthB] [hook Hook] [sw Stroke] [fine nothing] [origBar nothing] [ox nothing] [oy nothing]] : namespace
+		export : define [base] : [CShapeT dispiro 0] df styTop styBot top bot ada adb hook sw fine origBar ox oy
 		export : define [topSerif] : AutoStartSerifR df styTop top hook sw
 		export : define [botSerif] : AutoEndSerifR   df styBot bot hook sw
 
-		export : define [revBase] : RevCShapeT dispiro 0 df styTop styBot top bot ada adb hook sw origBar ox oy
+		export : define [revBase] : [RevCShapeT dispiro 0] df styTop styBot top bot ada adb hook sw fine origBar ox oy
 		export : define [revTopSerif] : AutoStartSerifL df styTop top hook sw
 		export : define [revBotSerif] : AutoEndSerifL   df styBot bot hook sw
 
 		export : define [hookTop] : TopHook.toRight.arcStart df.rightSB top hook (refSw -- sw)
 
 		# Used by Cyrillic Koppa
-		export : define [baseTopOnly] : CShapeT dispiro 0 df styTop SLAB-NONE                  top bot ada adb hook sw origBar ox oy
-		export : define [descBase]    : CShapeT dispiro 0 df styTop (styBot || SLAB-CLASSICAL) top bot ada adb hook sw origBar ox oy
+		export : define [baseTopOnly] : [CShapeT dispiro 0] df styTop SLAB-NONE                  top bot ada adb hook sw fine origBar ox oy
+		export : define [descBase]    : [CShapeT dispiro 0] df styTop (styBot || SLAB-CLASSICAL) top bot ada adb hook sw fine origBar ox oy
 
 		export : define [full]    : composite-proc [base]    [topSerif]    [botSerif]
 		export : define [revFull] : composite-proc [revBase] [revTopSerif] [revBotSerif]
@@ -366,30 +386,31 @@ glyph-block Letter-Latin-C : begin
 
 	select-variant 'C' 'C'
 	link-reduced-variant 'C/sansSerif' 'C' MathSansSerif
-	alias 'grek/SigmaLunate' 0x3F9 'C'
-
-	select-variant 'revC' 0x2183 (follow -- 'C')
-	alias 'grek/revSigmaLunate' 0x3FD 'revC'
-
-	select-variant 'CHookTop' 0x187
+	select-variant 'C/descBase'
 	select-variant 'smcpC' 0x1D04 (follow -- 'C')
 
 	select-variant 'currency/euroSign' 0x20AC
 
 	select-variant 'c' 'c'
 	link-reduced-variant 'c/sansSerif' 'c' MathSansSerif
-	alias 'grek/sigmaLunate' 0x3F2 'c.serifless'
-
-	select-variant 'revc' 0x2184 (follow -- 'c')
-	alias 'grek/revsigmaLunate' 0x37B 'revc.serifless'
+	select-variant 'c/descBase'
+	select-variant 'cCurlyTail' 0x255
+	select-variant 'cStretched' 0x297 (follow -- 'c')
+	select-variant 'cStretchedCurlyTail' 0x1DF0F (follow -- 'cCurlyTail')
 
 	select-variant 'c/centKernelStd' (follow -- 'c')
 	select-variant 'c/centKernelCap' (follow -- 'c')
 
-	select-variant 'cCurlyTail' 0x255
+	select-variant 'CHookTop' 0x187
 	select-variant 'cHookTop' 0x188
-	select-variant 'cStretched' 0x297 (follow -- 'c')
-	select-variant 'cStretchedCurlyTail' 0x1DF0F (follow -- 'cCurlyTail')
+
+	select-variant 'revC' 0x2183 (follow -- 'C')
+	select-variant 'revc' 0x2184 (follow -- 'c')
+
+	alias 'grek/SigmaLunate' 0x3F9 'C'
+	alias 'grek/sigmaLunate' 0x3F2 "c.serifless"
+	alias 'grek/revSigmaLunate' 0x3FD 'revC'
+	alias 'grek/revsigmaLunate' 0x37B "revc.serifless"
 
 	alias 'cyrl/Es' 0x421 'C'
 	alias 'cyrl/es' 0x441 'c'
@@ -406,16 +427,24 @@ glyph-block Letter-Latin-C : begin
 	select-variant 'cyrl/Koppa' 0x480 (follow -- 'C/topSerif')
 	select-variant 'cyrl/koppa' 0x481 (follow -- 'c/topSerif')
 
-	select-variant 'C/descBase'
-	select-variant 'c/descBase'
 	select-variant 'romanSixLateForm' 0x2185 (follow -- 'C/descBase')
 
-	select-variant 'OOpen'      0x186  (shapeFrom -- 'revC')
-	select-variant 'oOpen'      0x254  (shapeFrom -- 'revc')
-	select-variant 'smcpOOpen'  0x1D10 (shapeFrom -- 'smcpRevC')  (follow -- 'OOpen')
+	select-variant 'OOpen'     0x186  (shapeFrom -- 'revC')
+	select-variant 'smcpOOpen' 0x1D10 (shapeFrom -- 'smcpRevC') (follow -- 'OOpen')
+
+	select-variant 'oOpen'         0x254  (shapeFrom -- 'revc')
+	select-variant 'oOpen/descBase'       (shapeFrom -- 'revc')
 	select-variant 'oOpenSideways' 0x1D12 (shapeFrom -- 'revcSideways') (follow -- 'oOpen')
 
-	select-variant 'oOpen/descBase' (shapeFrom -- 'revc')
+	derive-composites 'CPalatalHook' 0xA7C4 'C/descBase'
+		PalatalHook.r RightSB 0 (yAttach -- DToothlessRise)
+
+	derive-composites 'cPalatalHook' 0xA794 'c/descBase'
+		PalatalHook.r RightSB 0 (yAttach -- DToothlessRise)
+
+	derive-composites 'cRTail' 0x1DF1D 'c/descBase'
+		RetroflexHook.r RightSB 0 (yAttach -- DToothlessRise)
+
 	derive-composites 'oOpenRetroflexHook' 0x1D97 'oOpen/descBase'
 		RetroflexHook.l SB 0 (yAttach -- DToothlessRise)
 
@@ -426,15 +455,6 @@ glyph-block Letter-Latin-C : begin
 			widths.center (2 * fine)
 			flat (SB      + O + fine) [mix XH 0 1.05]
 			curl (RightSB - O - fine) [mix 0 XH 1.05]
-
-	derive-composites 'CPalatalHook' 0xA7C4 'C/descBase'
-		PalatalHook.r RightSB 0 (yAttach -- DToothlessRise)
-
-	derive-composites 'cPalatalHook' 0xA794 'c/descBase'
-		PalatalHook.r RightSB 0 (yAttach -- DToothlessRise)
-
-	derive-composites 'cRTail' 0x1DF1D 'c/descBase'
-		RetroflexHook.r RightSB 0 (yAttach -- DToothlessRise)
 
 	derive-composites 'grek/SigmaLunateDot' 0x3FE 'grek/SigmaLunate' 'innerDot'
 	derive-composites 'grek/sigmaLunateDot' 0x37C 'grek/sigmaLunate' 'innerDotSmall'
@@ -501,16 +521,16 @@ glyph-block Letter-Latin-C : begin
 
 	create-glyph 'mathbb/C' 0x2102 : glyph-proc
 		include : MarkSet.capital
-		include : CShapeT dispiro 0 [DivFrame 1] SLAB-NONE SLAB-NONE CAP 0 ArchDepthA ArchDepthB Hook BBS
+		include : [CShapeT dispiro 0] [DivFrame 1] SLAB-NONE SLAB-NONE CAP 0 ArchDepthA ArchDepthB Hook BBS
 		include : intersection
-			CShapeT spiro-outline 0.1 [DivFrame 1] SLAB-NONE SLAB-NONE CAP 0 ArchDepthA ArchDepthB Hook BBS
+			[CShapeT spiro-outline 0.1] [DivFrame 1] SLAB-NONE SLAB-NONE CAP 0 ArchDepthA ArchDepthB Hook BBS
 			VBar.l (SB + BBD) 0 CAP BBS
 
 	create-glyph 'mathbb/c' 0x1D554 : glyph-proc
 		include : MarkSet.capital
-		include : CShapeT dispiro 0 [DivFrame 1] SLAB-NONE SLAB-NONE XH 0 SmallArchDepthA SmallArchDepthB Hook BBS
+		include : [CShapeT dispiro 0] [DivFrame 1] SLAB-NONE SLAB-NONE XH 0 SmallArchDepthA SmallArchDepthB Hook BBS
 		include : intersection
-			CShapeT spiro-outline 0.1 [DivFrame 1] SLAB-NONE SLAB-NONE XH 0 SmallArchDepthA SmallArchDepthB Hook BBS
+			[CShapeT spiro-outline 0.1] [DivFrame 1] SLAB-NONE SLAB-NONE XH 0 SmallArchDepthA SmallArchDepthB Hook BBS
 			VBar.l (SB + BBD + OX) 0 CAP BBS
 
 	define CentConfig : SuffixCfg.weave
