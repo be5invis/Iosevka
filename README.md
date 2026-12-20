@@ -36,7 +36,7 @@
     * Customizable install using Homebrew: see [robertgzr/homebrew-tap](https://github.com/robertgzr/homebrew-tap).
   * **Linux**
     * Arch Linux: Install one of the [ttc-iosevka packages](https://archlinux.org/packages/?q=ttc-iosevka).
-    * Ubuntu Linux: Install one of the [fonts-iosevka packages](https://aiei.ch/deb/fonts-iosevka/).
+    * Debian: Install one of the [fonts-iosevka packages](https://packages.debian.org/fonts-iosevka).
     * Void Linux: Install the font with `xbps-install font-iosevka`.
     * Fedora: Install the font(s) from [the COPR here](https://copr.fedorainfracloud.org/coprs/peterwu/iosevka/). Run `dnf search iosevka` to discover available fonts and `dnf install` to install the chosen one(s).
     * openSUSE Tumbleweed: [iosevka-fonts](https://software.opensuse.org/package/iosevka-fonts) package produces many variants, run `zypper se 'iosevka*fonts'` to discover available fonts, and `zypper in` to install the chosen one(s).
