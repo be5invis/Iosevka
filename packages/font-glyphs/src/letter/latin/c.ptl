@@ -12,10 +12,11 @@ glyph-block Letter-Latin-C : begin
 	glyph-block-import Mark-Adjustment : ExtendAboveBaseAnchors ExtendBelowBaseAnchors LeaningAnchor
 	glyph-block-import Letter-Shared : CreateAccentedComposition CreateDependentComposite
 	glyph-block-import Letter-Shared-Metrics : ArcStartSerifWidth ArcStartSerifDepth EFVJutLength
-	glyph-block-import Letter-Shared-Shapes : CurlyTail SerifedArcStart SerifedArcEnd
+	glyph-block-import Letter-Shared-Shapes : CurlyTail ConnectedCedilla
+	glyph-block-import Letter-Shared-Shapes : SerifedArcStart SerifedArcEnd
 	glyph-block-import Letter-Shared-Shapes : InwardSlabArcStart InwardSlabArcEnd
 	glyph-block-import Letter-Shared-Shapes : ArcStartSerif ArcEndSerif
-	glyph-block-import Letter-Shared-Shapes : LetterBarOverlay PalatalHook RetroflexHook TopHook
+	glyph-block-import Letter-Shared-Shapes : PalatalHook RetroflexHook TopHook LetterBarOverlay
 	glyph-block-import Letter-Blackboard : BBS BBD
 
 	define SLAB-NONE       0
@@ -119,29 +120,60 @@ glyph-block Letter-Latin-C : begin
 				[Just SLAB-CLASSICAL] : SerifedArcStart.RtlLhs df.rightSB top sw Hook
 				[Just SLAB-INWARD] : InwardSlabArcStart.RtlLhs df.rightSB top sw Hook
 				__ : list
-					g4 df.rightSB (top - Hook) [widths.lhs sw]
+					g4   df.rightSB (top - Hook) [widths.lhs sw]
 					HookStart top (sw -- sw)
 			flatside.ld df.leftSB bot top SmallArchDepthA SmallArchDepthB
 			CurlyTail.n fine bot df.rightSB 0 bot (yLoopTop -- loopTop)
 
 	glyph-block-export CLetterForm
-	define [CLetterForm] : with-params [df styTop styBot top bot [ada ArchDepthA] [adb ArchDepthB] [hook Hook] [sw Stroke] [fine nothing] [origBar nothing] [ox nothing] [oy nothing]] : namespace
+	define flex-params [CLetterForm] : namespace
+		local-parameter : df
+		local-parameter : styTop
+		local-parameter : styBot
+		local-parameter : top
+		local-parameter : bot
+		local-parameter : ada     -- ArchDepthA
+		local-parameter : adb     -- ArchDepthB
+		local-parameter : hook    -- Hook
+		local-parameter : sw      -- Stroke
+		local-parameter : fine    -- nothing
+		local-parameter : origBar -- nothing
+		local-parameter : ox      -- nothing
+		local-parameter : oy      -- nothing
+
 		export : define [base] : [CShapeT dispiro 0] df styTop styBot top bot ada adb hook sw fine origBar ox oy
 		export : define [topSerif] : AutoStartSerifR df styTop top hook sw
 		export : define [botSerif] : AutoEndSerifR   df styBot bot hook sw
 
-		export : define [revBase] : [RevCShapeT dispiro 0] df styTop styBot top bot ada adb hook sw fine origBar ox oy
-		export : define [revTopSerif] : AutoStartSerifL df styTop top hook sw
-		export : define [revBotSerif] : AutoEndSerifL   df styBot bot hook sw
-
 		export : define [hookTop] : TopHook.toRight.arcStart df.rightSB top hook (refSw -- sw)
 
 		# Used by Cyrillic Koppa
-		export : define [baseTopOnly] : [CShapeT dispiro 0] df styTop SLAB-NONE                  top bot ada adb hook sw fine origBar ox oy
+		export : define [baseTopOnly] : [CShapeT dispiro 0] df styTop            SLAB-NONE       top bot ada adb hook sw fine origBar ox oy
 		export : define [descBase]    : [CShapeT dispiro 0] df styTop (styBot || SLAB-CLASSICAL) top bot ada adb hook sw fine origBar ox oy
 
-		export : define [full]    : composite-proc [base]    [topSerif]    [botSerif]
-		export : define [revFull] : composite-proc [revBase] [revTopSerif] [revBotSerif]
+		export : define [full] : composite-proc [base] [topSerif] [botSerif]
+
+	glyph-block-export RevCLetterForm
+	define flex-params [RevCLetterForm] : namespace
+		local-parameter : df
+		local-parameter : styTop
+		local-parameter : styBot
+		local-parameter : top
+		local-parameter : bot
+		local-parameter : ada     -- ArchDepthA
+		local-parameter : adb     -- ArchDepthB
+		local-parameter : hook    -- Hook
+		local-parameter : sw      -- Stroke
+		local-parameter : fine    -- nothing
+		local-parameter : origBar -- nothing
+		local-parameter : ox      -- nothing
+		local-parameter : oy      -- nothing
+
+		export : define [base] : [RevCShapeT dispiro 0] df styTop styBot top bot ada adb hook sw fine origBar ox oy
+		export : define [topSerif] : AutoStartSerifL df styTop top hook sw
+		export : define [botSerif] : AutoEndSerifL   df styBot bot hook sw
+
+		export : define [full] : composite-proc [base] [topSerif] [botSerif]
 
 	glyph-block-export CConfig
 	define CConfig : object
@@ -167,13 +199,13 @@ glyph-block Letter-Latin-C : begin
 
 		create-glyph "revC.\(suffix)" : glyph-proc
 			include : MarkSet.capital
-			local lf : CLetterForm [DivFrame 1] styTop styBot CAP 0
-			include : lf.revFull
+			local lf : RevCLetterForm [DivFrame 1] styTop styBot CAP 0
+			include : lf.full
 
 		create-glyph "smcpRevC.\(suffix)" : glyph-proc
 			include : MarkSet.e
-			local lf : CLetterForm [DivFrame 1] styTop styBot XH 0
-			include : lf.revFull
+			local lf : RevCLetterForm [DivFrame 1] styTop styBot XH 0
+			include : lf.full
 
 		create-glyph "CHookTop.\(suffix)" : glyph-proc
 			include : MarkSet.capital
@@ -215,18 +247,19 @@ glyph-block Letter-Latin-C : begin
 
 		create-glyph "revc.\(suffix)" : glyph-proc
 			include : MarkSet.e
-			local lf : CLetterForm [DivFrame 1] styTop styBot XH 0
+			local lf : RevCLetterForm [DivFrame 1] styTop styBot XH 0
 				ada -- SmallArchDepthA
 				adb -- SmallArchDepthB
-			include : lf.revFull
+			include : lf.full
 
 		create-glyph "revcSideways.\(suffix)" : glyph-proc
 			local df : DivFrame (XH / Width) 2 ((XH * 0.1) / SB)
 			include : df.markSet.e
-			local p : mix 1 (0.5 * (Width / HalfUPM)) 0.5
+			local p : 0.5 + 0.25 * (Width / HalfUPM)
 			include : PointingTo Width XH Width 0 : function [] : glyph-proc
-				local lf : CLetterForm df styTop styBot RightSB 0 (hook -- (Hook * p))
-				include : lf.revFull
+				local lf : RevCLetterForm df styTop styBot RightSB 0
+					hook -- (Hook * p)
+				include : lf.full
 				include : Translate 0 (SB / 2)
 
 		create-glyph "cHookTop.\(suffix)" : glyph-proc
@@ -267,13 +300,29 @@ glyph-block Letter-Latin-C : begin
 				adb -- [df.archDepthBOf SmallArchDepth Stroke]
 			include : lf.full
 
+		create-glyph "cyrl/The.\(suffix)" : glyph-proc
+			include [refer-glyph "C.\(suffix)"] AS_BASE ALSO_METRICS
+			local desc : 0 - LongVJut + QuarterStroke
+			include : ExtendBelowBaseAnchors desc
+			include : difference
+				VBar.m [Arch.adjust-x.bot Middle] desc (O + Stroke) VJutStroke
+				[CShapeT spiro-outline (-O)] [DivFrame 1] styTop styBot CAP 0 ArchDepthA ArchDepthB Hook Stroke
+
+		create-glyph "cyrl/the.\(suffix)" : glyph-proc
+			include [refer-glyph "c.\(suffix)"] AS_BASE ALSO_METRICS
+			local desc : 0 - LongVJut + QuarterStroke
+			include : ExtendBelowBaseAnchors desc
+			include : difference
+				VBar.m [Arch.adjust-x.bot Middle] desc (O + Stroke) VJutStroke
+				[CShapeT spiro-outline (-O)] [DivFrame 1] styTop styBot XH 0 SmallArchDepthA SmallArchDepthB Hook Stroke
+
 		define [CyrEShepe fCapital fMidSerif df top ada adb] : glyph-proc
 			local sw : df.adviceThinnerStroke2 2 3 top
-			local lf : CLetterForm df styTop styBot top 0
+			local lf : RevCLetterForm df styTop styBot top 0
 				ada -- ada
 				adb -- adb
 				sw  -- sw
-			include : lf.revFull
+			include : lf.full
 
 			local xMidBarLeft : if (fMidSerif && !fCapital) df.middle : mix df.leftSB df.rightSB 0.35
 			include : HBar.m xMidBarLeft ((df.rightSB - OX) + O) (top / 2) sw
@@ -416,6 +465,9 @@ glyph-block Letter-Latin-C : begin
 	alias 'cyrl/es' 0x441 'c'
 	select-variant 'cyrl/esWide' 0x1C83 (follow -- 'c')
 
+	select-variant 'cyrl/The' 0x4AA (follow -- 'C')
+	select-variant 'cyrl/the' 0x4AB (follow -- 'c')
+
 	select-variant 'cyrl/E' 0x42D
 	select-variant 'cyrl/e' 0x44D
 	select-variant 'cyrl/YeUkrainian' 0x404
@@ -470,16 +522,11 @@ glyph-block Letter-Latin-C : begin
 
 	derive-composites 'oOpenBar' 0x1DF42 'oOpen' [LetterBarOverlay.r.in RightSB 0 XH]
 
-	derive-composites 'CCedilla' 0xC7 'C' 'cedillaExtShapeBelowOArc'
-	derive-composites 'cCedilla' 0xE7 'c' 'cedillaExtShapeBelowOArc'
+	derive-glyphs 'CCedilla' 0xC7 'C' ConnectedCedilla
+	derive-glyphs 'cCedilla' 0xE7 'c' ConnectedCedilla
 
-	derive-glyphs 'cyrl/The' 0x4AA "cyrl/Es" : function [src gr] : glyph-proc
-		include [refer-glyph src] AS_BASE ALSO_METRICS
-		local desc : 0 - LongVJut + QuarterStroke
-		include : ExtendBelowBaseAnchors desc
-		include : difference
-			VBar.m [Arch.adjust-x.bot Middle] desc (O + Stroke) VJutStroke
-			OShapeOutline.NoOvershoot CAP 0 SB RightSB Stroke ArchDepthA ArchDepthB
+	alias 'cyrl/The.CHU' null 'CCedilla'
+	alias 'cyrl/the.CHU' null 'cCedilla'
 
 	derive-multi-part-glyphs 'cyrl/The.BSH' null { 'cyrl/Es' 'invCommaBelow' } : lambda [srcs gr] : glyph-proc
 		local { base mark } srcs
@@ -491,16 +538,6 @@ glyph-block Letter-Latin-C : begin
 		include [refer-glyph base] AS_BASE ALSO_METRICS
 		include : ExtendBelowBaseAnchors (0 - AccentHeight)
 
-	alias 'cyrl/The.CHU' null 'CCedilla'
-
-	derive-glyphs 'cyrl/the' 0x4AB "cyrl/es" : function [src gr] : glyph-proc
-		include [refer-glyph src] AS_BASE ALSO_METRICS
-		local desc : 0 - LongVJut + QuarterStroke
-		include : ExtendBelowBaseAnchors desc
-		include : difference
-			VBar.m [Arch.adjust-x.bot Middle] desc (O + Stroke) VJutStroke
-			OShapeOutline.NoOvershoot XH 0 SB RightSB Stroke SmallArchDepthA SmallArchDepthB
-
 	derive-multi-part-glyphs 'cyrl/the.BSH' null { 'cyrl/es' 'invCommaBelow' } : lambda [srcs gr] : glyph-proc
 		local { base mark } srcs
 		include : with-transform
@@ -510,8 +547,6 @@ glyph-block Letter-Latin-C : begin
 			refer-glyph mark
 		include [refer-glyph base] AS_BASE ALSO_METRICS
 		include : ExtendBelowBaseAnchors (0 - AccentHeight)
-
-	alias 'cyrl/the.CHU' null 'cCedilla'
 
 	CreateAccentedComposition 'CAcute' 0x106 'C' 'acuteAbove'
 	CreateAccentedComposition 'cAcute' 0x107 'c' 'acuteAbove'
@@ -542,8 +577,8 @@ glyph-block Letter-Latin-C : begin
 			through     1
 			interrupted 2
 		object # height
-			""         { 0 XH (Descender / 2) (XH - Descender / 2)   "std" }
-			"cap"      { (CAP / 2 - XH / 2) (CAP / 2 + XH / 2) 0 CAP "cap" }
+			""         { 0                  XH                 [mix 0 Descender 0.5] [mix XH Ascender 0.5] "std" }
+			"cap"      { (CAP / 2 - XH / 2) (CAP / 2 + XH / 2) 0                     CAP                   "cap" }
 
 	foreach { suffix { sl fillType { bMask tMask bot top selector }}} [pairs-of CentConfig] : do
 		define [xBot df] : mix df.leftSB df.rightSB (0.5 - sl)
@@ -567,7 +602,7 @@ glyph-block Letter-Latin-C : begin
 					curl df.middle [mix bot top 0.5] [widths.center.heading swBarFine Upward]
 
 		define [OutlineMask df] : lift-@ : spiro-outline
-			curl     (@x1 = df.leftSB + HalfStroke)  (@y2 - SmallArchDepthA)
+			curl     (@x1 = df.leftSB  + HalfStroke) (@y2 - SmallArchDepthA)
 			Arch.rhs (sw -- Stroke)                  (@y2 = tMask - HalfStroke)
 			flat     (@x3 = df.rightSB - HalfStroke) (@y2 - SmallArchDepthB)
 			curl      @x3                            (@y5 + SmallArchDepthA)
@@ -575,7 +610,7 @@ glyph-block Letter-Latin-C : begin
 			flat      @x1                            (@y5 + SmallArchDepthB)
 
 		define [InterruptMask df] : begin
-			define gap : Math.max (XH / 8) [AdviceStroke2 6 6 XH]
+			define gap : Math.max ((XH - 0) * 0.125) [AdviceStroke2 6 6 XH]
 			return : HBar.m 0 df.width [mix bot top 0.5] gap
 
 		create-glyph "cent/bar.\(suffix)" : glyph-proc
