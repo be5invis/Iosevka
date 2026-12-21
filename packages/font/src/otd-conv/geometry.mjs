@@ -76,7 +76,7 @@ export class TrueTypeReferenceProxy extends TrueTypeGeometryProxy {
 	constructor(refs) {
 		super();
 
-		// we do not have the internal-to-ot gyph map yet, so keep the original reference list
+		// we do not have the internal-to-ot glyph map yet, so keep the original reference list
 		this.refs = refs;
 	}
 }

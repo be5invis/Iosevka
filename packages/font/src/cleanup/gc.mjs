@@ -5,7 +5,7 @@ import { VS01 } from "@iosevka/glyph/relation";
 /// This function will remove all the glyphs outside the subset filter, and all the lookups that are
 /// unreachable or emptied by the subsetting process.
 ///
-/// Note that, given the process, glyph markin and lookup marking are entangled. Thus we perform
+/// Note that, given the process, glyph marking and lookup marking are entangled. Thus we perform
 /// a looped marking process.
 export function gcFont(glyphStore, subsetFilter, otl) {
 	let markedGlyphNames = createGlyphDepthMapForAllGlyphs(glyphStore);
@@ -404,7 +404,7 @@ function optimizeAliasMap(aliasMap, depthMap) {
 }
 
 // Collect all glyphs into clusters, grouped by the terminal glyph of alias chains.
-// Each cluster will contain all the the glyphs that are aliases of the terminal glyph.
+// Each cluster will contain all the glyphs that are aliases of the terminal glyph.
 function collectAliasMap(aliasMap) {
 	const aliasResolution = new Map();
 	for (const g of aliasMap.keys()) {

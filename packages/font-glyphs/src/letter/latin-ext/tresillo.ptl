@@ -1,0 +1,85 @@
+$$include '../../meta/macros.ptl'
+
+import [mix linreg clamp fallback] from "@iosevka/util"
+
+glyph-module
+
+glyph-block Letter-Latin-Tresillo : begin
+	glyph-block-import CommonShapes
+	glyph-block-import Common-Derivatives
+	glyph-block-import Letter-Shared-Shapes : SerifedArcStart SerifedArcEnd
+	glyph-block-import Letter-Shared-Shapes : InwardSlabArcStart InwardSlabArcEnd
+	glyph-block-import Letter-Shared-Shapes : ArcStartSerif ArcEndSerif
+	glyph-block-import Letter-Latin-C : CConfig
+
+	define SLAB-NONE      0
+	define SLAB-CLASSICAL 1
+	define SLAB-INWARD    2
+
+	define [TresilloShape] : with-params [df styTop styBot top bot bp [ada ArchDepthA] [adb ArchDepthB] [hook Hook] [sw Stroke]] : glyph-proc
+		local xTopLeft : mix df.leftSB df.rightSB 0.075
+		local yTopLeft : top - DToothlessRise
+
+		local xMidRight : mix df.leftSB df.rightSB 0.65
+		local yMidRight : [mix bot top bp] + sw / 2
+
+		local xArcMid : df.leftSB + OX * 2
+		local yArcMid : YSmoothMidL yMidRight bot ada adb
+
+		local xArcTop : clamp
+			xArcMid + [HSwToV : 1.125 * sw] + TINY - [Math.min 0 : TanSlope * sw]
+			xMidRight                       - TINY - [Math.max 0 : TanSlope * sw]
+			Arch.adjust-x.top df.middle (sw -- sw)
+		local yArcTop : yMidRight - 0
+
+		include : union
+			dispiro
+				match styTop
+					[Just SLAB-CLASSICAL] : SerifedArcStart.RtlLhs df.rightSB top sw hook (blendPost -- {})
+					[Just SLAB-INWARD] : InwardSlabArcStart.RtlLhs df.rightSB top sw hook (blendPost -- {})
+					__ : list
+						g4.up.start df.rightSB (top - hook) [widths.lhs.heading sw Upward]
+						Arch.lhs top (sw -- sw) (blendPost -- {})
+				g2   xTopLeft  yTopLeft [widths.lhs sw]
+			intersection [MaskBelow yTopLeft] : ExtLineLhsToRhs xTopLeft yTopLeft xMidRight yMidRight [VSwToH sw]
+			dispiro
+				flat xMidRight yMidRight [widths.lhs.heading sw Leftward]
+				curl xArcTop   yArcTop
+				archv
+				g4   xArcMid   yArcMid
+				match styBot
+					[Just SLAB-CLASSICAL] : SerifedArcEnd.LtrLhs df.rightSB bot sw hook
+					[Just SLAB-INWARD] : InwardSlabArcEnd.LtrLhs df.rightSB bot sw hook
+					__ : list
+						HookEnd bot (sw -- sw)
+						g4   df.rightSB (bot + hook)
+
+		include : match styTop
+			[Just SLAB-CLASSICAL] : ArcStartSerif.R       df.rightSB top sw hook
+			[Just SLAB-INWARD]    : ArcStartSerif.InwardR df.rightSB top sw hook
+			__                    : no-shape
+
+		include : match styBot
+			[Just SLAB-CLASSICAL] : ArcEndSerif.R       df.rightSB bot sw hook
+			[Just SLAB-INWARD]    : ArcEndSerif.InwardR df.rightSB bot sw hook
+			__                    : no-shape
+
+	foreach { suffix { styTop styBot } } [pairs-of CConfig] : do
+		create-glyph "Tresillo.\(suffix)" : glyph-proc
+			include : MarkSet.capital
+			include : TresilloShape [DivFrame 1] styTop styBot CAP 0 0.52
+				ada  -- ArchDepthA
+				adb  -- ArchDepthB
+				hook -- Hook
+				sw   -- [AdviceStroke2 2 3 CAP]
+
+		create-glyph "tresillo.\(suffix)" : glyph-proc
+			include : MarkSet.b
+			include : TresilloShape [DivFrame 1] styTop styBot Ascender 0 0.55
+				ada  -- SmallArchDepthA
+				adb  -- SmallArchDepthB
+				hook -- SHook
+				sw   -- [AdviceStroke2 2 3 Ascender]
+
+	select-variant 'Tresillo' 0xA72A (follow -- 'C')
+	select-variant 'tresillo' 0xA72B (follow -- 'c')

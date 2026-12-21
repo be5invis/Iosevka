@@ -91,7 +91,7 @@ export class Transform {
 		return new Transform(sx, 0, 0, sy, 0, 0);
 	}
 
-	/** Combine the transfoems, in application order */
+	/** Combine the transforms, in application order */
 	static Combine(...tfms) {
 		let z00 = new Vec2(0, 0);
 		let z10 = new Vec2(1, 0);

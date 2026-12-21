@@ -148,7 +148,7 @@ export class SpiroFlattener {
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 
-/** The "amendmend function" */
+/** The "amendment function" */
 export class AfBase {
 	applyTo() {
 		throw new Error("Unimplemented");
