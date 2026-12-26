@@ -1104,22 +1104,21 @@ glyph-block Letter-Shared-Shapes : begin
 			Rect [mix box.t box.b 0.5] box.b (leftCenter - Jut + SerifShiftS) (rightCenter + Jut)
 
 	glyph-block-export LegShape
-	define [LegShape] : with-params [ztop zbot xmid [sw Stroke]] : glyph-proc
+	define [LegShape] : with-params [ztop zbot xmid [sw Stroke] [fine sw]] : glyph-proc
 		include : dispiro
-			widths.lhs sw
-			flat ztop.x ztop.y [heading Downward]
-			curl xmid [mix ztop.y (zbot.y + sw / 2 + TailY) 0.75]
+			flat ztop.x    ztop.y                                 [widths.lhs.heading fine Downward]
+			curl xmid [mix ztop.y (zbot.y + sw / 2 + TailY) 0.75] [widths.lhs.heading sw   Downward]
 			alsoThruThem { { 0.2 0.76 } { 0.3 0.85 } { 0.5 0.94 } }
-			straight.left.end zbot.x (zbot.y + sw) [heading Leftward]
+			straight.left.end (zbot.x - [Math.max 0 : TanSlope * sw]) (zbot.y + sw)
 
 	glyph-block-export UpwardHookShape
 	define [UpwardHookShape] : with-params [left right ybegin yend [bottom 0] [ada ArchDepthA] [adb ArchDepthB] [sw Stroke]] : glyph-proc
 		include : dispiro
 			widths.lhs sw
-			flat left ybegin [heading Downward]
-			curl left [Math.min (bottom + adb) (ybegin - TINY)]
+			flat left  ybegin [heading Downward]
+			curl left  [Math.min (bottom + adb) (ybegin - TINY)]
 			Arch.lhs bottom (sw -- sw)
-			flat right [Math.min (bottom + ada) (yend - TINY)]
+			flat right [Math.min (bottom + ada) (yend   - TINY)]
 			curl right yend [heading Upward]
 
 	glyph-block-export RhoticHookShape
@@ -1141,8 +1140,8 @@ glyph-block Letter-Shared-Shapes : begin
 	define VerticalHook : namespace
 		export : define [m] : with-params [x y xDepth yDepth [sw Stroke] [yExtension 0]] : begin
 			local hd : FlatHookDepth [DivFrame 1]
-			local hdX : if (xDepth < 0) (-hd.x) hd.x
-			local hdY : if (yDepth < 0) (-hd.y) hd.y
+			local hdX : [Math.sign xDepth] * hd.x
+			local hdY : [Math.sign yDepth] * hd.y
 
 			local y2 : if (yDepth > 0)
 				Math.min (y - yDepth + hd.y - 0.25 * sw) (y - TINY)
