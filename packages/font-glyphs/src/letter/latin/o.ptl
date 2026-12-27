@@ -11,7 +11,8 @@ glyph-block Letter-Latin-O : begin
 	glyph-block-import Mark-Above : RingDims RingShape
 	glyph-block-import Mark-Adjustment : ExtendAboveBaseAnchors ExtendBelowBaseAnchors
 	glyph-block-import Letter-Shared : CreateAccentedComposition SetGrekUpperTonos
-	glyph-block-import Letter-Shared-Shapes : RetroflexHook FlatHookDepth
+	glyph-block-import Letter-Shared-Metrics : FlatHookDepth
+	glyph-block-import Letter-Shared-Shapes : RetroflexHook
 	glyph-block-import Letter-Blackboard : BBS BBD
 
 	create-glyph 'O' 'O' : glyph-proc
@@ -63,10 +64,10 @@ glyph-block Letter-Latin-O : begin
 		include : DotAt df.middle (0  + df.mvs / 2) rBroadOn
 		include : DotAt df.middle (XH - df.mvs / 2) rBroadOn
 
-	derive-multi-part-glyphs 'OHorn' 0x01A0 {'O' 'longHorn'} : function [srcs gr] : glyph-proc
+	derive-multi-part-glyphs 'OHorn' 0x01A0 { 'O' 'OHorn/horn' } : function [srcs gr] : glyph-proc
 		local { base mark } srcs
 		include : MarkSet.capital
-		local horn : Horn RightSB CAP Middle ArchDepthB (+2.0) (+0.5)
+		local horn : Horn RightSB CAP (RightSB - Middle) [ArchDepthBClamped CAP 0 ArchDepthA ArchDepthB] (+2.0) (+0.5)
 		include : horn.anchor.base
 		include : difference
 			new-glyph : glyph-proc
@@ -75,10 +76,10 @@ glyph-block Letter-Latin-O : begin
 			OShapeOutline.NoOvershoot CAP 0 SB RightSB nothing ArchDepthA ArchDepthB
 		include : refer-glyph base
 
-	derive-multi-part-glyphs 'oHorn' 0x01A1 {'o' 'longHorn'} : function [srcs gr] : glyph-proc
+	derive-multi-part-glyphs 'oHorn' 0x01A1 { 'o' 'oHorn/horn' } : function [srcs gr] : glyph-proc
 		local { base mark } srcs
 		include : MarkSet.e
-		local horn : Horn RightSB XH Middle ArchDepthB (+2.0) (+0.5)
+		local horn : Horn RightSB XH (RightSB - Middle) [ArchDepthBClamped XH 0 SmallArchDepthA SmallArchDepthB] (+2.0) (+0.5)
 		include : horn.anchor.base
 		include : difference
 			new-glyph : glyph-proc
@@ -305,6 +306,7 @@ glyph-block Letter-Latin-O : begin
 		local adb : [fallback _adb SmallArchDepthB] * 0.75 * df.adws
 		local stroke : df.adviceThinnerStroke2 2 3 (XH - 0) 0.75
 		local fine   : df.adviceThinnerStroke2 3 3 (XH - 0) 0.75
+		local coFine : mix stroke fine 0.5
 
 		local gap : 0.375 * (df.rightSB - df.leftSB) - [HSwToV : 0.25 * stroke] + stroke / 16
 		local subDf : DivFrame [Math.min ((df.width - gap) / Width) (0.75 * df.adws)] 2
@@ -315,11 +317,11 @@ glyph-block Letter-Latin-O : begin
 			(sign >= 0) : union
 				intersection [MaskRight subDf.rightSB] : dispiro
 					widths.lhs stroke
-					flat (df.rightSB + [HSwToV : 0.25 * stroke]) (yBarBottom + fine - Hook) [heading Upward]
-					curl (df.rightSB + [HSwToV : 0.25 * stroke]) (yBarBottom + fine - [Math.max Hook hd.y] + 0.25 * stroke) [heading Upward]
+					flat (df.rightSB + [HSwToV : 0.25 * stroke]) (yBarBottom + coFine - Hook) [heading Upward]
+					curl (df.rightSB + [HSwToV : 0.25 * stroke]) (yBarBottom + coFine - [Math.max Hook hd.y] + 0.25 * stroke) [heading Upward]
 					arcvh
-					flat [Math.max (df.rightSB - hd.x + [HSwToV : 0.5 * stroke]) subDf.rightSB] (yBarBottom + fine)
-					curl subDf.middle (yBarBottom + fine)
+					flat [Math.max (df.rightSB - hd.x + [HSwToV : 0.5 * stroke]) subDf.rightSB] (yBarBottom + coFine)
+					curl subDf.middle (yBarBottom + coFine)
 				dispiro
 					widths.rhs fine
 					flat subDf.rightSB yBarBottom [heading Leftward]
@@ -333,11 +335,11 @@ glyph-block Letter-Latin-O : begin
 			true : let [shift : df.width - subDf.width] : union
 				intersection [MaskLeft : subDf.leftSB + shift] : dispiro
 					widths.rhs stroke
-					flat (df.leftSB - [HSwToV : 0.25 * stroke]) (yBarBottom + fine - Hook) [heading Upward]
-					curl (df.leftSB - [HSwToV : 0.25 * stroke]) (yBarBottom + fine - [Math.max Hook hd.y] + 0.25 * stroke) [heading Upward]
+					flat (df.leftSB - [HSwToV : 0.25 * stroke]) (yBarBottom + coFine - Hook) [heading Upward]
+					curl (df.leftSB - [HSwToV : 0.25 * stroke]) (yBarBottom + coFine - [Math.max Hook hd.y] + 0.25 * stroke) [heading Upward]
 					arcvh
-					flat [Math.min (df.leftSB + hd.x - [HSwToV : 0.5 * stroke]) (subDf.leftSB + shift)] (yBarBottom + fine)
-					curl (subDf.middle + shift) (yBarBottom + fine)
+					flat [Math.min (df.leftSB + hd.x - [HSwToV : 0.5 * stroke]) (subDf.leftSB + shift)] (yBarBottom + coFine)
+					curl (subDf.middle + shift) (yBarBottom + coFine)
 				with-transform [Translate shift 0] : dispiro
 					widths.lhs fine
 					flat subDf.leftSB yBarBottom [heading Rightward]
