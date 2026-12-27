@@ -87,18 +87,19 @@ glyph-block Letter-Latin-Lower-AE-OE : begin
 						with-transform [ApparentTranslate ((+1.00) * df.mvs) 0] [right]
 
 	do "c/e subglyphs"
-		glyph-block-import Letter-Latin-C : CLetterForm CConfig
 		glyph-block-import Letter-Shared : DefineSelectorGlyph
+		glyph-block-import Letter-Latin-C : CLetterForm RevCLetterForm CConfig
 
 		define FLAT-CONNECTION 3
 
 		define [OpenOShape df styTop styBot] : new-glyph : glyph-proc
 			local subDf : df.slice 3 2 OX
-			local lf : CLetterForm subDf styTop styBot XH 0
-				ada -- subDf.smallArchDepthA
-				adb -- subDf.smallArchDepthB
-				sw  -- df.mvs
-			include : lf.revFull
+			local lf : RevCLetterForm subDf styTop styBot XH 0
+				ada  -- subDf.smallArchDepthA
+				adb  -- subDf.smallArchDepthB
+				sw   -- df.mvs
+				fine -- (CThinB * df.mvs)
+			include : lf.full
 
 		define [EsTeLeftShape subDf styBot] : new-glyph : glyph-proc
 			local lf : CLetterForm subDf FLAT-CONNECTION styBot XH 0
@@ -483,11 +484,17 @@ glyph-block Letter-Latin-Lower-AE-OE : begin
 	CreateTurnedLetter 'turnae.UPPH' null 'ae' HalfAdvance (XH / 2) [DivFrame para.advanceScaleMM 3]
 	CreateTurnedLetter 'turnoe.UPPH' null 'oe' HalfAdvance (XH / 2) [DivFrame para.advanceScaleMM 3]
 
-	derive-composites 'turnaInve' null 'turnaInve/reve' 'turnae/turna'
-	derive-composites 'turnoInve' null 'turnaInve/reve' 'turnoe/turno'
+	derive-multi-part-glyphs 'aInve' 0xAB31 { 'turnaInve/reve' 'turnae/turna' } : function [srcs gr] : glyph-proc
+		local { reve turna } srcs
+		include [refer-glyph reve] AS_BASE ALSO_METRICS
+		include [refer-glyph turna]
+		include : FlipAround (currentGlyph.advanceWidth / 2) (XH / 2)
 
-	CreateTurnedLetter 'aInve' 0xAB31 'turnaInve' HalfAdvance (XH / 2) [DivFrame para.advanceScaleMM 3]
-	CreateTurnedLetter 'oInve' 0xAB40 'turnoInve' HalfAdvance (XH / 2) [DivFrame para.advanceScaleMM 3]
+	derive-multi-part-glyphs 'oInve' 0xAB40 { 'turnaInve/reve' 'turnoe/turno' } : function [srcs gr] : glyph-proc
+		local { reve turno } srcs
+		include [refer-glyph reve] AS_BASE ALSO_METRICS
+		include [refer-glyph turno]
+		include : FlipAround (currentGlyph.advanceWidth / 2) (XH / 2)
 
 	derive-composites 'turnoSlashe' 0xAB41 'turnoe' 'turnoSlashe/turnoSlash/overlay'
 	derive-composites 'turnoBare'   0xAB42 'turnoe' 'turnoBare/turnoBar/overlay'

@@ -11,12 +11,11 @@ glyph-module
 glyph-block CommonShapes : begin
 	glyph-block-import Common-Derivatives
 
-	glyph-block-export no-shape
-	define [no-shape] [new NoShape]
-	class NoShape : public [applyToGlyph] : begin
+	class NoShape
+		public [applyToGlyph] : begin
 
-	glyph-block-export tagged
-	define [tagged tag component] : new TagComponentProc tag component
+	glyph-block-export no-shape
+	define [no-shape] : new NoShape
 
 	class TagComponentProc
 		public [new tag component] : begin
@@ -28,6 +27,9 @@ glyph-block CommonShapes : begin
 			local ret : target.include this.component copyAnchors copyMetrics
 			set target.ctxTag t
 			return ret
+
+	glyph-block-export tagged
+	define [tagged tag component] : new TagComponentProc tag component
 
 	glyph-block-export Rect
 	define [Rect u d l r transformShiftOnly] : glyph-proc
@@ -53,10 +55,13 @@ glyph-block CommonShapes : begin
 
 	glyph-block-export MaskAbove
 	define [MaskAbove y] : Rect (+VERY-FAR) y (-VERY-FAR) (+VERY-FAR)
+
 	glyph-block-export MaskBelow
 	define [MaskBelow y] : Rect y (-VERY-FAR) (-VERY-FAR) (+VERY-FAR)
+
 	glyph-block-export MaskLeft
 	define [MaskLeft  x] : Rect (+VERY-FAR) (-VERY-FAR) (-VERY-FAR) x
+
 	glyph-block-export MaskRight
 	define [MaskRight x] : Rect (+VERY-FAR) (-VERY-FAR) x (+VERY-FAR)
 
@@ -101,7 +106,6 @@ glyph-block CommonShapes : begin
 		corner x1 y1
 		corner x2 y2
 		corner x2 y1
-
 
 	glyph-block-export Ring
 	define [Ring u d l r transformShiftOnly] : glyph-proc
@@ -347,9 +351,9 @@ glyph-block CommonShapes : begin
 				curl x (y + length) [heading Upward]
 
 	glyph-block-export NeedSlab
-	define [NeedSlab level p] : if level p [glyph-proc]
+	define [NeedSlab level p] : if level p [no-shape]
 	glyph-block-export NeedNotItalic
-	define [NeedNotItalic p] : if para.isItalic [glyph-proc] p
+	define [NeedNotItalic p] : if [not para.isItalic] p [no-shape]
 
 	glyph-block-export DiagCor
 	define [DiagCor dy dx dyt dxt] : begin
@@ -440,7 +444,7 @@ glyph-block CommonShapes : begin
 		local atBottom : toStraight.y > yRef
 		local ltr : if isStart (toFinish.x < toStraight.x) (toFinish.x > toStraight.x)
 		local dtu : if isStart (yRef > toFinish.y) (yRef < toFinish.y)
-		local doSwash : !suppressSwash && !isStart && atBottom && (para.isItalic || isTail) && (para.slopeAngle != 0) && [if (para.slopeAngle > 0) ltr [not ltr]]
+		local doSwash : !suppressSwash && !isStart && atBottom && (para.isItalic || isTail) && para.slopeAngle && [if (para.slopeAngle > 0) ltr [not ltr]]
 		local superness DesignParameters.superness
 
 		local y : yRef + [if (yRef > toFinish.y) (-1) (+1)] * overshoot

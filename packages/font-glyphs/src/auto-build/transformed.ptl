@@ -39,15 +39,19 @@ glyph-block Autobuild-Transformed-Shared : begin
 		return amended
 
 	glyph-block-export extendRelatedGlyphs
-	define [extendRelatedGlyphs groupID records] : begin
+	define [extendRelatedGlyphs groupID records fLocl] : begin
 		local relatedRecords {}
 		local relSets        {}
 		local targetNameMap  {.}
 
-		local TraverseGrList : list
-			* AnyLocalizedForm
-			* DotlessOrNot
-			* AnyCvOrCherryPicking
+		local TraverseGrList : if fLocl
+			list
+				* AnyLocalizedForm
+				* DotlessOrNot
+				* AnyCvOrCherryPicking
+			list
+				* DotlessOrNot
+				* AnyCvOrCherryPicking
 
 		foreach [record : items-of records] : begin
 			local srcName record.1
@@ -125,7 +129,7 @@ glyph-block Autobuild-Transformed : begin
 
 	# Superscripts
 	define [createSuperscripts prefix gr _records] : begin
-		local {records relSets targetNameMap} : extendRelatedGlyphs prefix _records
+		local { records relSets targetNameMap } : extendRelatedGlyphs prefix _records true
 		local pendingGlyphs : records.map : [record] => record.1
 		local miniatureFont : Miniature pendingGlyphs
 			crowd  -- ToSuperscript.crowd
@@ -143,7 +147,7 @@ glyph-block Autobuild-Transformed : begin
 
 	# Italic superscripts
 	define [createItalicSuperscripts prefix gr _records] : begin
-		local {records relSets targetNameMap} : extendRelatedGlyphs prefix _records
+		local { records relSets targetNameMap } : extendRelatedGlyphs prefix _records true
 		local pendingGlyphs : records.map : [record] => record.1
 		local forkedPara : MiniatureParaT [para.createFork ForkTfm.Italic]
 			crowd  -- ToSuperscript.crowd
@@ -162,7 +166,7 @@ glyph-block Autobuild-Transformed : begin
 
 	# Subscripts
 	define [createSubscripts prefix gr _records] : begin
-		local {records relSets targetNameMap} : extendRelatedGlyphs prefix _records
+		local { records relSets targetNameMap } : extendRelatedGlyphs prefix _records true
 		local pendingGlyphs : records.map : [record] => record.1
 		local miniatureFont : Miniature pendingGlyphs
 			crowd  -- ToSubscript.crowd
@@ -181,7 +185,7 @@ glyph-block Autobuild-Transformed : begin
 
 	# Medieval above marks
 	define [createMedievalCombs defaultLow defaultHigh _records] : begin
-		local { records relSets targetNameMap } : extendRelatedGlyphs 'medievalAbove' _records
+		local { records relSets targetNameMap } : extendRelatedGlyphs 'medievalAbove' _records true
 		local pendingGlyphs : records.map : [record] => record.1
 		local miniatureFont : Miniature pendingGlyphs
 			crowd  -- 7
@@ -219,7 +223,7 @@ glyph-block Autobuild-Transformed : begin
 
 	# Medieval below marks
 	define [createMedievalBelowCombs defaultLow defaultHigh _records] : begin
-		local { records relSets targetNameMap } : extendRelatedGlyphs 'medievalBelow' _records
+		local { records relSets targetNameMap } : extendRelatedGlyphs 'medievalBelow' _records true
 		local pendingGlyphs : records.map : [record] => record.1
 		local miniatureFont : Miniature pendingGlyphs
 			crowd  -- 7
@@ -253,7 +257,7 @@ glyph-block Autobuild-Transformed : begin
 
 	# Reversed
 	define [createReversed _records] : begin
-		local { records relSets targetNameMap } : extendRelatedGlyphs 'reversed' _records
+		local { records relSets targetNameMap } : extendRelatedGlyphs 'reversed' _records true
 		local pendingGlyphs : records.map : [record] => record.1
 		local forkedPara : para.createFork : function p : begin
 			set p.shape.slopeAngle (-p.shape.slopeAngle)
@@ -289,7 +293,7 @@ glyph-block Autobuild-Transformed-Texture : begin
 	glyph-block-import Autobuild-Transformed-Shared : extendRelatedGlyphs link-relations wrapName
 
 	define [createTextureDerivatives gr extL extR _records] : begin
-		local { records relSets targetNameMap } : extendRelatedGlyphs gr.key _records
+		local { records relSets targetNameMap } : extendRelatedGlyphs gr.key _records true
 		local pendingGlyphs : records.map : [record] => record.1
 
 		local forkedPara : Object.assign {.} para
@@ -348,7 +352,7 @@ glyph-block Autobuild-Transformed-Mathematical : begin
 	glyph-block-import Recursive-Build-ParaTfm : ForkTfm
 
 	define [createMathDerivedSeriesImpl groupName tfm _records postProcessing] : begin
-		local { records relSets targetNameMap } : extendRelatedGlyphs groupName _records
+		local { records relSets targetNameMap } : extendRelatedGlyphs groupName _records false
 		local pendingGlyphs : records.map : [record] => record.1
 		local forkedPara : para.createFork tfm
 		local forked : Fork pendingGlyphs forkedPara
