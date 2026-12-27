@@ -3533,7 +3533,7 @@ Subsection `variants` is used to configure character variants in the font. Prope
     <tr><td>Cyrillic Lower El (<code>л</code>) with tail shape</td></tr>
     </table></details>
   - Styles for `м` (Cyrillic Lower Em)
-    <details><summary>12 variants</summary>
+    <details><summary>24 variants</summary>
     <table>
     <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-em-hanging-serifless.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-em-hanging-serifless.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-em = 'hanging-serifless'</code>, <code>cv96 = 1</code></td></tr>
     <tr><td>Cyrillic Lower Em (<code>м</code>) with middle being hanging off baseline; without serifs</td></tr>
@@ -3559,6 +3559,30 @@ Subsection `variants` is used to configure character variants in the font. Prope
     <tr><td>Cyrillic Lower Em (<code>м</code>) with slanted sides, middle aligned to baseline, and motion serifs</td></tr>
     <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-em-slanted-sides-flat-bottom-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-em-slanted-sides-flat-bottom-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-em = 'slanted-sides-flat-bottom-serifed'</code>, <code>cv96 = 12</code></td></tr>
     <tr><td>Cyrillic Lower Em (<code>м</code>) with slanted sides, middle aligned to baseline, and serifs</td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-em-hanging-leftward-tailed-serifless.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-em-hanging-leftward-tailed-serifless.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-em = 'hanging-leftward-tailed-serifless'</code>, <code>cv96 = 13</code></td></tr>
+    <tr><td>Cyrillic Lower Em (<code>м</code>) with middle being hanging off baseline, and leftward tail; without serifs</td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-em-hanging-leftward-tailed-motion-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-em-hanging-leftward-tailed-motion-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-em = 'hanging-leftward-tailed-motion-serifed'</code>, <code>cv96 = 14</code></td></tr>
+    <tr><td>Cyrillic Lower Em (<code>м</code>) with middle being hanging off baseline, leftward tail, and motion serifs</td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-em-hanging-leftward-tailed-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-em-hanging-leftward-tailed-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-em = 'hanging-leftward-tailed-serifed'</code>, <code>cv96 = 15</code></td></tr>
+    <tr><td>Cyrillic Lower Em (<code>м</code>) with middle being hanging off baseline, leftward tail, and serifs</td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-em-flat-bottom-leftward-tailed-serifless.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-em-flat-bottom-leftward-tailed-serifless.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-em = 'flat-bottom-leftward-tailed-serifless'</code>, <code>cv96 = 16</code></td></tr>
+    <tr><td>Cyrillic Lower Em (<code>м</code>) with middle aligned to baseline, and leftward tail; without serifs</td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-em-flat-bottom-leftward-tailed-motion-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-em-flat-bottom-leftward-tailed-motion-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-em = 'flat-bottom-leftward-tailed-motion-serifed'</code>, <code>cv96 = 17</code></td></tr>
+    <tr><td>Cyrillic Lower Em (<code>м</code>) with middle aligned to baseline, leftward tail, and motion serifs</td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-em-flat-bottom-leftward-tailed-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-em-flat-bottom-leftward-tailed-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-em = 'flat-bottom-leftward-tailed-serifed'</code>, <code>cv96 = 18</code></td></tr>
+    <tr><td>Cyrillic Lower Em (<code>м</code>) with middle aligned to baseline, leftward tail, and serifs</td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-em-slanted-sides-hanging-leftward-tailed-serifless.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-em-slanted-sides-hanging-leftward-tailed-serifless.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-em = 'slanted-sides-hanging-leftward-tailed-serifless'</code>, <code>cv96 = 19</code></td></tr>
+    <tr><td>Cyrillic Lower Em (<code>м</code>) with slanted sides, middle being hanging off baseline, and leftward tail; without serifs</td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-em-slanted-sides-hanging-leftward-tailed-motion-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-em-slanted-sides-hanging-leftward-tailed-motion-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-em = 'slanted-sides-hanging-leftward-tailed-motion-serifed'</code>, <code>cv96 = 20</code></td></tr>
+    <tr><td>Cyrillic Lower Em (<code>м</code>) with slanted sides, middle being hanging off baseline, leftward tail, and motion serifs</td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-em-slanted-sides-hanging-leftward-tailed-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-em-slanted-sides-hanging-leftward-tailed-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-em = 'slanted-sides-hanging-leftward-tailed-serifed'</code>, <code>cv96 = 21</code></td></tr>
+    <tr><td>Cyrillic Lower Em (<code>м</code>) with slanted sides, middle being hanging off baseline, leftward tail, and serifs</td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-em-slanted-sides-flat-bottom-leftward-tailed-serifless.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-em-slanted-sides-flat-bottom-leftward-tailed-serifless.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-em = 'slanted-sides-flat-bottom-leftward-tailed-serifless'</code>, <code>cv96 = 22</code></td></tr>
+    <tr><td>Cyrillic Lower Em (<code>м</code>) with slanted sides, middle aligned to baseline, and leftward tail; without serifs</td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-em-slanted-sides-flat-bottom-leftward-tailed-motion-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-em-slanted-sides-flat-bottom-leftward-tailed-motion-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-em = 'slanted-sides-flat-bottom-leftward-tailed-motion-serifed'</code>, <code>cv96 = 23</code></td></tr>
+    <tr><td>Cyrillic Lower Em (<code>м</code>) with slanted sides, middle aligned to baseline, leftward tail, and motion serifs</td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-em-slanted-sides-flat-bottom-leftward-tailed-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-em-slanted-sides-flat-bottom-leftward-tailed-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-em = 'slanted-sides-flat-bottom-leftward-tailed-serifed'</code>, <code>cv96 = 24</code></td></tr>
+    <tr><td>Cyrillic Lower Em (<code>м</code>) with slanted sides, middle aligned to baseline, leftward tail, and serifs</td></tr>
     </table></details>
   - Styles for `Н` (Cyrillic Capital En)
     <details><summary>4 variants</summary>
