@@ -1,6 +1,6 @@
 $$include '../../meta/macros.ptl'
 
-import [mix fallback SuffixCfg] from "@iosevka/util"
+import [mix clamp fallback SuffixCfg] from "@iosevka/util"
 import [Point] from "@iosevka/geometry/point"
 import [MathSansSerif DependentSelector] from "@iosevka/glyph/relation"
 
@@ -38,22 +38,22 @@ glyph-block Letter-Latin-Upper-M : begin
 			__                   false
 
 		local swSideBot : match form
-			[Just FORM-SAN-SMALL] : df.adviceStroke 2.50
-			[Just FORM-SAN]       : df.adviceStroke 2.50
-			[Just FORM-TURN-W]    : df.adviceStroke 2.50
 			[Just FORM-HANGING]   : df.adviceStroke 2.50
+			[Just FORM-TURN-W]    : df.adviceStroke 2.50
+			[Just FORM-SAN]       : df.adviceStroke 2.50
+			[Just FORM-SAN-SMALL] : df.adviceStroke 2.50
 			__                    : df.adviceStroke 2.75
 		local swSideTop : match form
-			[Just FORM-SAN-SMALL] : df.adviceStroke 3.00
-			[Just FORM-SAN]       : df.adviceStroke 3.00
 			[Just FORM-TURN-W]    : df.adviceStroke 3.00
+			[Just FORM-SAN]       : df.adviceStroke 3.00
+			[Just FORM-SAN-SMALL] : df.adviceStroke 3.00
 			__                    : df.adviceStroke 4.00
 		local swMiddle : df.adviceStroke 4.50
 		local middleY : match form
-			[Just FORM-SAN-SMALL] : mix 0 top 0.55
-			[Just FORM-SAN]       : mix 0 top 0.55
-			[Just FORM-TURN-W]    : mix 0 top 0.45
 			[Just FORM-HANGING]   : mix 0 top : 0.30 / (kMidHang * kMidHang)
+			[Just FORM-TURN-W]    : mix 0 top 0.45
+			[Just FORM-SAN]       : mix 0 top 0.55
+			[Just FORM-SAN-SMALL] : mix 0 top 0.55
 			__                    : if fHasBottomInnerSerif swSideBot 0
 		local kMidShift : match form
 			[Just FORM-FLAT] 0.75
@@ -70,6 +70,7 @@ glyph-block Letter-Latin-Upper-M : begin
 				xmid -- [mix df.leftSB xTopLeft 0.2]
 				sw   -- swSideBot
 				fine -- swSideTop
+				smid -- [mix swSideBot swSideTop : clamp 0.00 0.25 : ([mix top (0 + swSideBot / 2 + TailY) 0.75] - [mix 0 top 0.2]) / (0.8 * (top - 0))]
 			dispiro
 				flat df.leftSB [if (form === FORM-SAN-SMALL) Descender 0] [widths.heading 0 swSideBot Upward]
 				curl [mix df.leftSB xTopLeft 0.2] [mix 0 top 0.2] [heading Upward]
@@ -98,7 +99,7 @@ glyph-block Letter-Latin-Upper-M : begin
 			[Just SLAB-NONE] : no-shape
 			[Just SLAB-FULL] :                 composite-proc sfT.lt.outer sfT.rt.outer [if tailed [no-shape] sfB.lb.full] sfB.rb.full
 			[Just SLAB-AUTO] : NeedSlab SLAB : composite-proc sfT.lt.outer sfT.rt.outer [if tailed [no-shape] sfB.lb.full] sfB.rb.full
-			[Just SLAB-MOTION] : begin                        sfT.lt.outer
+			[Just SLAB-MOTION] :               begin          sfT.lt.outer
 			[Just SLAB-SMALL-CYRILLIC] : composite-proc sfT.lt.outer
 				if para.isItalic [no-shape] sfT.rt.outer
 				if tailed [no-shape] : if para.isItalic sfB.lb.outer sfB.lb.full
@@ -109,21 +110,21 @@ glyph-block Letter-Latin-Upper-M : begin
 	define [CyrSoftEmShape vSlab] : function [] : with-params [top df form slabType [slanted false] [tailed false]] : glyph-proc
 		local subDf : df.slice 4 3
 		local sidesSlope : if slanted 0.04 0
-		local xTopRight : subDf.rightSB - (top - 0) * sidesSlope
-		local xTopBarRightEnd : mix df.width df.rightSB : if vSlab 0.25 0.375
+		local xTopBarLeftEdge : subDf.rightSB - (top - 0) * sidesSlope
+		local xTopBarRightEnd : mix df.width df.rightSB : if vSlab 0.250 0.375
 
 		local swSideBot : match form
-			[Just FORM-SAN-SMALL] : AdviceStroke 2.50 subDf.adws
-			[Just FORM-SAN]       : AdviceStroke 2.50 subDf.adws
-			[Just FORM-TURN-W]    : AdviceStroke 2.50 subDf.adws
 			[Just FORM-HANGING]   : AdviceStroke 2.50 subDf.adws
+			[Just FORM-TURN-W]    : AdviceStroke 2.50 subDf.adws
+			[Just FORM-SAN]       : AdviceStroke 2.50 subDf.adws
+			[Just FORM-SAN-SMALL] : AdviceStroke 2.50 subDf.adws
 			__                    : AdviceStroke 2.75 subDf.adws
 
 		include : MShape top subDf form slabType slanted tailed (kMidHang -- df.adws)
 
-		include : HBar.t xTopRight xTopBarRightEnd top swSideBot
+		include : HBar.t xTopBarLeftEdge xTopBarRightEnd top swSideBot
 		if vSlab : begin
-			local swVJut : Math.min (VJutStroke * (swSideBot / Stroke)) : VSwToH : 0.625 * (xTopBarRightEnd - xTopRight)
+			local swVJut : Math.min (VJutStroke * (swSideBot / Stroke)) : VSwToH : 0.625 * (xTopBarRightEnd - xTopBarLeftEdge)
 			include : VSerif.dr xTopBarRightEnd top VJut swVJut
 
 	define MConfig : SuffixCfg.combine
@@ -168,7 +169,7 @@ glyph-block Letter-Latin-Upper-M : begin
 			include : df.markSet.e
 			include : MShape XH df form slab slanted tailed
 
-		create-glyph "smcpMWithDescender.\(suffix)" : glyph-proc
+		if [not tailed] : create-glyph "smcpMWithDescender.\(suffix)" : glyph-proc
 			local df : include : DivFrame para.advanceScaleT 3
 			include : df.markSet.p
 			include : LeaningAnchor.Below.VBar.l df.leftSB
@@ -199,7 +200,7 @@ glyph-block Letter-Latin-Upper-M : begin
 
 	select-variant 'M' 'M'
 	link-reduced-variant 'M/sansSerif' 'M' MathSansSerif
-	select-variant 'Meng' 0x2C6E (follow -- 'M')
+	select-variant 'Meng'  0x2C6E (follow -- 'M')
 	select-variant 'smcpM' 0x1D0D (follow -- 'M')
 
 	alias 'grek/Mu' 0x39C 'M'
@@ -248,7 +249,7 @@ glyph-block Letter-Latin-Upper-M : begin
 			intersection
 				Rect CAP yTurnPos xLeft xRight
 				union
-					ExtLineCenter xLeft                 CAP xMiddle                 yTurnPos bbs 2
+					ExtLineCenter  xLeft                CAP  xMiddle                yTurnPos bbs 2
 					ExtLineCenter (xLeft + kDiag * bbd) CAP (xMiddle + kDiag * bbd) yTurnPos bbs 2
 			spiro-outline
 				corner [mix 0      Width   (+4)] [mix CAP yTurnPos (-1)]
