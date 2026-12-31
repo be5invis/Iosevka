@@ -932,12 +932,18 @@ function perCharVariantExtension(hotChars: StyleHelper.Highlights) {
 	if (!re) return [];
 
 	const charToDecoration = new Map<string, Decoration>();
+	let maxKeyLength = 0;
 	for (const [char, assignment] of hotChars) {
+		const key = char.normalize("NFD");
+		maxKeyLength = Math.max(maxKeyLength, key.length);
+		// A variant for ä can customize the dots independently of the shape of a.
+		const base = key === char ? undefined : hotChars.get(key[0]);
+		const features = base ? { ...base, ...assignment } : assignment;
 		charToDecoration.set(
-			char,
+			key,
 			Decoration.mark({
 				attributes: {
-					style: `font-feature-settings:${featureAssignmentToCss(assignment)}`,
+					style: `font-feature-settings:${featureAssignmentToCss(features)}`,
 				},
 			}),
 		);
@@ -945,7 +951,15 @@ function perCharVariantExtension(hotChars: StyleHelper.Highlights) {
 
 	const matcher = new MatchDecorator({
 		regexp: re,
-		decoration: match => charToDecoration.get(match[0]) ?? null,
+		decoration: ([text]) => {
+			// Look up the most specific variant without changing the document or its offsets.
+			const key = text.normalize("NFD");
+			for (let n = Math.min(maxKeyLength, key.length); n > 0; n--) {
+				const decoration = charToDecoration.get(key.slice(0, n));
+				if (decoration) return decoration;
+			}
+			return null;
+		},
 	});
 
 	return ViewPlugin.fromClass(
