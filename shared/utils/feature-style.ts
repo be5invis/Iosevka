@@ -29,6 +29,8 @@ function escapeRegExp(s: string): string {
 
 export function buildHotCharRegex(charSet: SizedKeys<string>): RegExp | null {
 	if (!charSet.size) return null;
-	// Build a capturing regex that matches any of the given characters
-	return new RegExp(`(${Array.from(charSet.keys()).map(escapeRegExp).join("|")})`, "g");
+	const keys = Array.from(charSet.keys()).map(escapeRegExp).join("|");
+	// Include precomposed letters and keep combining marks in the same decoration.
+	// An ASCII base may only have a variant on its accented form (e.g. ä).
+	return new RegExp(`(?:${keys}|(?=\\P{ASCII})\\p{L}|[a-zA-Z](?=\\p{M}))\\p{M}*`, "gu");
 }
